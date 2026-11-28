@@ -12,6 +12,8 @@ The app's build number is added by the release workflow and is not written here.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-28
+
 ### Added
 - **Drive uploads – Free up Google storage** (PC, new tab): files you put in your outlet's Google Drive folder use your own Google storage. From this tab you approve once on Google's screen, and Verigence then moves the files it has already taken to the Project's account. The files stay where they are; your storage is freed.
 - **Car pictures task – Close without photos** (PC): the task to add pictures of the car can now be closed without photos when you give a reason.

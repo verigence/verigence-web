@@ -12,6 +12,9 @@ The app's build number is added by the release workflow and is not written here.
 
 ## [Unreleased]
 
+### Fixed
+- **Bulk upload** (PC): the screen no longer loses your upload. If the page is closed or reopened, or the phone sleeps, today's upload comes back with every file marked **Uploaded** or **Not uploaded**; choose the files marked Not uploaded again, tap **Upload**, then **Submit**. A line above the files always says how many files are uploaded and that nothing is submitted yet. If the connection is too slow or drops, the upload stops and tells you, instead of waiting silently; files already uploaded are kept. An upload you no longer want can be removed with **Discard**. An upload left from an earlier day shows the same, with **Submit** for the files it holds.
+
 ## [1.9.2] - 2026-11-19
 
 ### Changed

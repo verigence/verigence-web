@@ -403,10 +403,34 @@ const alerts = () => ({
   }],
 });
 
+// The bulk upload screen works from the upload on the server (2026-11-28): today's open upload
+// (one file in storage, two that never arrived), an earlier one left open with nothing in
+// storage, and one that is done.
+const pendingFile = (fileId, filename, sizeBytes, uploaded) => ({
+  fileId, filename, sizeBytes, uploaded, outcome: 'PENDING', journeyId: null, journeyReference: null, detail: null,
+});
 const bulkUploads = () => ({
   inProgress: 0, multiOutlet: true,
   items: [{
-    bulkId: 'bulk-mobile-1', outletId: o1.outletId, dealerId: o1.dealerId, status: 'DONE',
+    bulkId: 'bulk-mobile-open', outletId: o1.outletId, dealerId: o1.dealerId, status: 'OPEN', source: 'WEB',
+    continues: true, uploadedCount: 1, folder: `${o1.dealerName}/${o1.outletName}/${daysAgo(0)}`, fileCount: 0,
+    summary: {}, createdAtUtc: utc(0, '05:18:00'), submittedAtUtc: null, finishedAtUtc: null,
+    files: [
+      pendingFile('bo-1', 'Anath Palei Booking .pdf', 7_602_000, true),
+      pendingFile('bo-2', 'QPLUS SECURITY SERVICES PVT LTD BOOKING .pdf', 6_155_000, false),
+      pendingFile('bo-3', 'Ayush Priyadarshi Sahoo Booking .pdf', 5_012_000, false),
+    ],
+  }, {
+    bulkId: 'bulk-mobile-left', outletId: o1.outletId, dealerId: o1.dealerId, status: 'OPEN', source: 'WEB',
+    continues: false, uploadedCount: 0, folder: `${o1.dealerName}/${o1.outletName}/${daysAgo(1)}`, fileCount: 0,
+    summary: {}, createdAtUtc: utc(1, '11:18:00'), submittedAtUtc: null, finishedAtUtc: null,
+    files: [
+      pendingFile('bl-1', 'Binod Bihari Patra Booking .pdf', 5_704_000, false),
+      pendingFile('bl-2', 'Gunjan Mahanandia Booking .pdf', 8_640_000, false),
+    ],
+  }, {
+    bulkId: 'bulk-mobile-1', outletId: o1.outletId, dealerId: o1.dealerId, status: 'DONE', source: 'WEB',
+    continues: false, uploadedCount: 3,
     folder: `${o1.dealerName}/${o1.outletName}/${daysAgo(1)}`, fileCount: 3,
     summary: { NEW_BOOKING: 1, ADDED_TO_BOOKING: 1, EXACT_DUPLICATE: 1 },
     createdAtUtc: utc(1, '06:00:00'), submittedAtUtc: utc(1, '06:12:00'), finishedAtUtc: utc(1, '06:40:00'),

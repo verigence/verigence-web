@@ -12,6 +12,32 @@ The app's build number is added by the release workflow and is not written here.
 
 ## [Unreleased]
 
+### Added
+- **Drive uploads – Free up Google storage** (PC, new tab): files you put in your outlet's Google Drive folder use your own Google storage. From this tab you approve once on Google's screen, and Verigence then moves the files it has already taken to the Project's account. The files stay where they are; your storage is freed.
+- **Car pictures task – Close without photos** (PC): the task to add pictures of the car can now be closed without photos when you give a reason.
+- **Missing documents** (PC and Team Lead): two views of the same list. **By document** shows each document with how many journeys miss it, and opens dealership and outlet wise. **By dealership and outlet** lists the missing documents with the count, the journey and the customer name, with a link to the journey.
+- **Project Tracker – What each PC did** (Team Lead, PM, Executive): one row per PC for the dates you choose: gate register and cash register days done of the days due (late, not received and not done are named), cash amount and transactions entered, bank statements uploaded and photos added.
+- **Bookings & Deliveries – Not in DMS** (switch): keeps only the bookings that the latest DMS report lists as in Verigence but not in the DMS. Each such row carries a **Not in DMS** tag with the reason.
+- **Journey 360 – booking card**: shows the enquiry number (from the papers, or else from the DMS, marked "from DMS") and the DMS PIN.
+- **Deal and Audit Summary**: a row written FREE on the NDC is shown as a note on its line. The accessories line shows how much was bought, how much is free and how much the customer pays.
+- **Excess discount**: two more filters, **Deal type** and **Model**.
+- **Booking / Delivery Intimation – Refresh from Verigence**: matches the DMS sheet with Verigence again when you press it, and shows when it was last checked. Once the DMS report has been generated, the screen says so; to change something after that, tell your Reviewer or Team Lead.
+- **Data uploads** (Team Lead and Reviewer): a refused DMS sheet shows the rows to correct. A **Model differs** tab lists the matched rows whose model is different in the DMS and in Verigence, and the alert opens on it. Each sheet shows the dates taken from the DMS, and what each booking was matched on (enquiry number, mobile and name, and others).
+- **Reports – DMS**: bookings and deliveries are shown in four groups (in Verigence and DMS; in Verigence, not in DMS; in DMS, intimated to a PC, not in Verigence; left over) with the gate register, by dealership. **Download PDF** is beside Download Excel. The DMS's date decides which period a booking or delivery belongs to.
+- **System shutdown** (Super Admin and Executive, under Administration): shut the system down fully, and start it again.
+
+### Changed
+- **Project Tracker** (Team Lead, PM, Executive): one row of tabs, each answering one question. It opens on **Team and outlets** for today; a PC's row opens their day; duties show what was missed; open tasks show the total count. New bookings, new deliveries and journeys updated are shown apart, and each PC is shown against the DMS with the date the DMS sheets go up to.
+- **Team Lead dashboard – this month**: the tiles say what they count. A booking that has become a delivery is counted as a delivery, no longer as a booking.
+- **Payments tab**: the receipts table lists the receipts that are counted. Copies of a receipt already on file, removed documents and another customer's receipts are no longer in it.
+- **Duplicate bookings** (Team Lead): the same receipt on bookings of two different vehicles is not shown as a duplicate booking. It is shown as two bookings with the same receipt, for you to decide which booking it pays for.
+
+### Fixed
+- **Bulk upload** (PC): the screen no longer loses your upload. If the page is closed or reopened, or the phone sleeps, today's upload comes back with every file marked **Uploaded** or **Not uploaded**; choose the files marked Not uploaded again, tap **Upload**, then **Submit**. A line above the files always says how many files are uploaded and that nothing is submitted yet. If the connection is too slow or drops, the upload stops and tells you, instead of waiting silently; files already uploaded are kept. An upload you no longer want can be removed with **Discard**. An upload left from an earlier day shows the same, with **Submit** for the files it holds.
+- **Uploads** (PC): a passing fault while a file is being sent is tried again by itself, and a file sent again in a bulk upload is not listed twice.
+- **Sign in at night** (everyone): when Verigence is closed for the night, the sign-in page says so and until when, instead of asking you to check your details.
+- **Tasks** (PC): a task that was already completed by your correction on the document is reloaded and shown as done, instead of an error when you press re-check.
+
 ## [1.9.2] - 2026-11-19
 
 ### Changed

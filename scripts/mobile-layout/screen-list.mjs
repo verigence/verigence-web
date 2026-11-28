@@ -15,6 +15,7 @@ export const screens = [
   { name: 'pc-delivery-intimation', route: '/p2/dms-intimations?kind=DELIVERY', role: 'PC' },
   { name: 'pc-missing-documents', route: '/p2/missing-documents', role: 'PC' },
   { name: 'pc-search', route: '/search', role: 'PC' },
+  { name: 'pc-bulk-upload', route: '/p2/bulk-upload', role: 'PC' },
   { name: 'pc-compliance-report', route: `/p2/journeys/${J}/compliance-report`, role: 'PC' },
   { name: 'tl-bookings', route: '/p2/bookings', role: 'TL' },
   { name: 'tl-tasks', route: '/p2/tasks', role: 'TL' },

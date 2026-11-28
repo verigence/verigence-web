@@ -11,11 +11,29 @@
   padding: 8px 10px; border: 1px solid #e3eaed; border-radius: 10px; background: #fff; font-size: 14px;
 }
 .p2bu-file__name { min-width: 0; overflow-wrap: anywhere; }
-.p2bu-file--done .p2bu-file__state { color: #00706b; font-weight: 700; }
-.p2bu-file--failed .p2bu-file__state { color: #b42318; font-weight: 700; }
+.p2bu-file__size { white-space: nowrap; }
+.p2bu-file__state { min-width: 96px; text-align: right; }
+.p2bu-file__remove { min-width: 56px; text-align: right; }
+.p2bu-file--uploaded .p2bu-file__state { color: #00706b; font-weight: 700; }
+.p2bu-file--failed .p2bu-file__state,
+.p2bu-file--missing .p2bu-file__state { color: #b42318; font-weight: 700; }
+.p2bu-file--missing { border-color: #f3c6c1; background: #fffafa; }
 .p2bu-bar { height: 6px; border-radius: 999px; background: #e3eaed; overflow: hidden; }
 .p2bu-bar > span { display: block; height: 100%; background: #00afa8; transition: width .2s; }
-.p2bu-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; }
+.p2bu-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; }
+.p2bu-actions__main { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-left: auto; }
+.p2bu-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* Where the upload being put together stands (2026-11-28): how many files are in storage, and
+   that nothing is submitted yet. */
+.p2bu-progress {
+  margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #c9d8ea; border-left: 4px solid #003a82;
+  background: #f4f8fd; color: #12305c; font-weight: 600;
+}
+.p2bu-progress--busy { border-color: #fedf89; border-left-color: #b45309; background: #fffaf0; color: #5c3a05; }
+.p2bu-progress--ready { border-color: #b8dcda; border-left-color: #00afa8; background: #f3fbfb; color: #00504c; }
+.p2bu-result__open { display: grid; gap: 8px; margin-top: 8px; }
+.p2bu-result__open p { margin: 0; }
+.p2bu-result__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .p2bu-notice { padding: 12px 14px; border-radius: 10px; border: 1px solid #b8dcda; border-left: 4px solid #00afa8; background: #f3fbfb; color: #003a82; font-weight: 600; }
 .p2bu-result { padding: 10px 12px; border: 1px solid #e3eaed; border-radius: 12px; background: #fff; }
 .p2bu-result + .p2bu-result { margin-top: 8px; }
@@ -30,6 +48,8 @@
 .p2bu-chip--warn { background: #fff1d6; color: #8a5300; }
 .p2bu-chip--bad { background: #fde8e6; color: #b42318; }
 .p2bu-chip--open { background: #edf3fb; color: #003a82; }
+/* The two short words an open upload says of a file stay on one line. */
+.p2bu-chip--short { white-space: nowrap; }
 .p2bu-sub { display: block; font-size: 12px; margin-top: 2px; }
 .p2bu-banner {
   margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #fedf89; border-left: 4px solid #93370d;
@@ -38,6 +58,13 @@
 @media (max-width: 640px) {
   .p2bu-file { grid-template-columns: minmax(0, 1fr) auto; }
   .p2bu-bar { grid-column: 1 / -1; }
+  /* Phones: the state reads from the row's own left edge, and the actions fill the width. */
+  .p2bu-file__state { min-width: 0; text-align: left; }
+  .p2bu-file__remove:empty { display: none; }
+  .p2bu-actions, .p2bu-actions__main { justify-content: stretch; }
+  .p2bu-actions__main { width: 100%; margin-left: 0; }
+  .p2bu-actions__main > .p2w-button { flex: 1 1 140px; }
+  .p2bu-actions__main > .p2w-muted { flex: 1 1 100%; }
 }
 .p2w .p2w-hero__capture--bulk { background: #00706b; margin-left: 8px; box-shadow: 0 10px 22px -12px rgba(0, 112, 107, .5); }
 .p2w .p2w-hero__capture--bulk:hover { background: #005a56; }

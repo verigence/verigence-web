@@ -16,12 +16,11 @@ import { useSessionStore } from '../store/sessionStore';
 
 const PAGE_SIZES = [25, 50, 100];
 
-/** The lists (product owner 2026-11-06; "Over unless in-house" 2026-11-14). */
+/** The lists (product owner 2026-11-06; "Over unless in-house" 2026-11-14). 2026-11-29: an accessories kit
+ *  taken as cash is cash above the scheme's cash offer -- excess, in the first list with why; its own list is gone. */
 const VIEWS: { view: View; label: string; amount: string; count: string; empty: string }[] = [
   { view: 'over', label: 'Over entitlement', amount: 'Excess given', count: 'Discounts over entitlement',
     empty: 'No discount given above its entitlement matches these filters.' },
-  { view: 'kit', label: 'Kit given as cash', amount: 'Kit given as cash', count: 'Discounts with the kit as cash',
-    empty: 'No accessories kit given as cash matches these filters.' },
   { view: 'inhouse', label: 'Over unless in-house', amount: 'Over if insurance / EW not in-house',
     count: 'Dealer discounts within a higher grid tier',
     empty: 'No dealer discount here depends on in-house insurance or EW.' },
@@ -70,7 +69,9 @@ export default function P2DiscountVariancePage() {
   const sortDir = params.get('dir') === 'asc' ? 'asc' : 'desc';
   const size = PAGE_SIZES.includes(Number(params.get('size'))) ? Number(params.get('size')) : 25;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const view = viewFromParams(params);
+  // An old link to the retired "kit given as cash" list opens the first list.
+  const asked = viewFromParams(params);
+  const view = VIEWS.some((v) => v.view === asked) ? asked : 'over';
   const meta = VIEWS.find((v) => v.view === view)!;
 
   const query = useQuery({
@@ -137,7 +138,7 @@ export default function P2DiscountVariancePage() {
       <PageHeader
         eyebrow="DealGuard"
         title="Excess discount"
-        description="Discounts compared line by line with their entitlement, read from the billing document (NDC / cost sheet, or invoice), never the booking form. An accessories kit given as cash, a discount read from an NDC that does not add up, and a discount with no master to compare with, are listed apart."
+        description="Discounts compared line by line with their entitlement, read from the billing document (NDC / cost sheet, or invoice), never the booking form. A consumer offer above the scheme's cash offer is excess, except the free accessories the deal charges and takes off. A discount read from an NDC that does not add up, and a discount with no master to compare with, are listed apart."
       />
 
       {query.isLoading && <div className="xd-skeleton" aria-busy="true">Loading excess discounts…</div>}
@@ -330,7 +331,7 @@ export default function P2DiscountVariancePage() {
                           <td data-label={view === 'kit' ? 'Kit as cash' : view === 'inhouse' ? 'Over if not in-house' : view === 'doubt' ? 'Over if read right' : 'Excess'}
                               className={`is-num ${view === 'kit' || view === 'inhouse' || view === 'doubt' ? 'xd-kit' : 'xd-excess'}`}>
                             {rupees(excessOf(item), 2)}
-                            {(view === 'inhouse' || view === 'doubt') && item.reason ? <span className="xd-secondary">{item.reason}</span> : null}
+                            {item.reason ? <span className="xd-secondary">{item.reason}</span> : null}
                           </td>
                         )}
                         <td className="xd-actions">

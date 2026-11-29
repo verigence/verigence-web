@@ -1243,7 +1243,26 @@ export type P2DiscountRow = Omit<P2DealRow, 'standard' | 'quote' | 'effectiveSou
   /** A discount the customer ledger posts that the NDC / cost sheet does not show (2026-11-11):
    *  not a discount of the deal, but taken off what is still to be received. */
   ledgerPosted?: Money;
+  /** The one judgment of this line (2026-11-29): what the Excess discount list, the Audit Summary and
+   *  the "Discount given beyond the entitlement" task say of it. "More than entitled" is OVER_ENTITLEMENT only. */
+  verdict?: P2DiscountVerdict | null;
 };
+
+export type P2DiscountVerdictStatus =
+  'OVER_ENTITLEMENT' | 'UNDER_ENTITLEMENT' | 'WITHIN' | 'ENTITLEMENT_UNKNOWN' | 'OVER_UNLESS_INHOUSE'
+  | 'READING_IN_DOUBT' | 'NOT_GIVEN' | 'NOT_COUNTED' | 'NOT_JUDGED';
+
+export interface P2DiscountVerdict {
+  status: P2DiscountVerdictStatus | string;
+  given: Money;
+  /** The entitlement the line was judged against (with the scheme's accessories charged and taken off). */
+  entitled: Money;
+  variance: Money;
+  reason?: string | null;
+  ifInhouse?: Money;
+  ledger?: Money;
+  schemeAvailed?: { cash: Money; inKind: Array<{ key: string; label: string; amount: Money }> } | null;
+}
 
 type P2DealSummary = {
   /** "current" = what the billing documents charge (NDC, cost sheet, customer

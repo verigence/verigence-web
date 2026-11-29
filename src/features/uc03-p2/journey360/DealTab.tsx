@@ -9,7 +9,7 @@ import {
 import { useProjectContextStore } from '../../../store/projectContextStore';
 import { humanizeKey } from '../workspace/p2Format';
 import { PricingPanel, useRefreshDeal } from './DealControls';
-import { balanceText, figuresNotReadLines, FLAG_LABELS, fromInvoice, money, recordField, signedMoney, statementNotReadText, varianceTone } from './j360Format';
+import { balanceText, figuresNotReadLines, FLAG_LABELS, fromInvoice, money, recordField, signedMoney, statementNotReadText, varianceTone, VERDICT_LABELS, verdictNote } from './j360Format';
 import { insuranceDecidedText } from './insuranceSource';
 
 /** What the customer opted for on this line, as a small switch: on is
@@ -457,7 +457,11 @@ function DiscountRow({ row, journeyId, tenantId, accessToken, open, onToggle }: 
             {row.scheme?.name ? <small className="p2w-muted">{row.scheme.name}{row.scheme.version ? ` · v${row.scheme.version}` : ''}</small> : null}
             {row.ledgerPosted ? <small className="p2w-muted">{`Posted in the customer ledger ${money(row.ledgerPosted)}: off the amount to be received`}</small> : null}
             {row.ndcNote ? <small className="p2w-muted">{row.ndcNote}</small> : null}
+            {verdictNote(row.verdict) ? <small className="p2w-muted">{verdictNote(row.verdict)}</small> : null}
             <Flags flags={row.flags} />
+            {row.verdict && VERDICT_LABELS[row.verdict.status] ? (
+              <span className="j360-flags"><span className="p2w-chip p2w-chip--neutral">{VERDICT_LABELS[row.verdict.status]}</span></span>
+            ) : null}
           </button>
         </th>
         <td className={`is-num${row.entitled === null ? ' is-blank' : ''}`} data-label="Entitled">{money(row.entitled)}</td>

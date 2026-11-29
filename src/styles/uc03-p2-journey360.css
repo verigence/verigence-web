@@ -73,6 +73,10 @@
 .j360 .j360-insurance-source input { min-width: 220px; }
 .j360 .j360-insurance-source small { color: var(--p2w-muted); font-size: .74rem; }
 .j360 .j360-insurance-source__error { color: var(--p2w-danger); }
+/* Decided by the documents: the decision and its reason, nothing to choose. The reason takes its own line. */
+.j360 .j360-insurance-source--decided { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; vertical-align: top; }
+.j360 .j360-insurance-source--decided small:first-child { color: var(--p2w-ink, inherit); font-size: .8rem; }
+.j360 .j360-insurance-source__basis { max-width: 72ch; font-weight: 400; line-height: 1.35; white-space: normal; }
 .j360 .j360-mr { display: grid; gap: 8px; }
 .j360 .j360-mr__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
 .j360 .j360-mr__form label { display: grid; gap: 4px; font-size: .78rem; font-weight: 600; color: var(--p2w-muted); }

@@ -1332,13 +1332,19 @@ export type P2Deal = {
 
 export type P2DealInsurance = {
   source: 'INHOUSE' | 'SELF';
-  /** PC: confirmed by the PC. DOCUMENT: the dealer's Agent / MISP code on the
-   * policy, or the premium on the dealer invoice (basis says which).
-   * UNCONFIRMED: a policy is on file, neither shows it, and the PC has a task.
-   * DEFAULT: no policy yet. (Product owner rule 2026-10-27.) */
+  /** DOCUMENT: the documents decide (the dealer's Agent / MISP code on the
+   * policy, the premium on the NDC, "own" on the NDC; basis says which). They
+   * decide before the PC (product owner 2026-11-29). PC: the documents do not
+   * decide and the PC confirmed. UNCONFIRMED: a policy is on file, neither
+   * shows it, and the PC has a task. DEFAULT: no policy yet. */
   decidedBy: 'PC' | 'DOCUMENT' | 'UNCONFIRMED' | 'DEFAULT';
   decidedAt?: string | null;
   basis?: string | null;
+  /** The PC's confirmation on record. `agrees` false: the documents show
+   *  otherwise and it is set aside; null: the documents do not decide. */
+  pcAnswer?: { source: 'INHOUSE' | 'SELF'; at?: string | null; agrees?: boolean | null } | null;
+  /** False once a document decides: the Deal tab shows the decision and takes no other answer. */
+  pcMayDecide?: boolean;
   invoiceOnFile: boolean;
   vehicleInvoiced: boolean;
   /** The premium counts in the deal only when confirmed in-house: a billing

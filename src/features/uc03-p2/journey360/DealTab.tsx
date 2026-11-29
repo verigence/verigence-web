@@ -10,7 +10,7 @@ import { useProjectContextStore } from '../../../store/projectContextStore';
 import { humanizeKey } from '../workspace/p2Format';
 import { PricingPanel, useRefreshDeal } from './DealControls';
 import { balanceText, figuresNotReadLines, FLAG_LABELS, fromInvoice, money, recordField, signedMoney, statementNotReadText, varianceTone, VERDICT_LABELS, verdictNote } from './j360Format';
-import { insuranceDecidedText } from './insuranceSource';
+import { insuranceDecidedByDocuments, insuranceDecidedText, insurancePremiumText } from './insuranceSource';
 
 /** What the customer opted for on this line, as a small switch: on is
  * taken, read from the invoice once the deal has one, else the booking. */
@@ -31,10 +31,31 @@ function Opted({ opted }: { opted?: P2DealOpted | null }) {
   );
 }
 
+/** What the documents decided, with their reason in full: nothing to choose
+ * (product owner 2026-11-29: the documents decide before the PC). A PC's
+ * confirmation they contradict is named in the reason as set aside. */
+function InsuranceDecided({ insurance }: { insurance: P2DealInsurance }) {
+  return (
+    <span className="j360-insurance-source j360-insurance-source--decided">
+      <small>{insurancePremiumText(insurance)}{insuranceDecidedText(insurance)}</small>
+      {insurance.basis ? <small className="j360-insurance-source__basis">{insurance.basis}</small> : null}
+    </span>
+  );
+}
+
 /** Inhouse (through the dealership; the premium is part of the deal) or
- * Self (the customer arranged it; the premium is not). Inhouse until the
- * PC says otherwise; Self needs a word on how they know. */
-function InsuranceSource({ insurance, tenantId, journeyId, accessToken }: {
+ * Self (the customer arranged it; the premium is not). The documents decide
+ * first; where they do not, Inhouse until the PC says otherwise, and Self
+ * needs a word on how they know. */
+function InsuranceSource(props: {
+  insurance: P2DealInsurance; tenantId: string; journeyId: string; accessToken?: string;
+}) {
+  return insuranceDecidedByDocuments(props.insurance)
+    ? <InsuranceDecided insurance={props.insurance} />
+    : <InsuranceChoice {...props} />;
+}
+
+function InsuranceChoice({ insurance, tenantId, journeyId, accessToken }: {
   insurance: P2DealInsurance; tenantId: string; journeyId: string; accessToken?: string;
 }) {
   const refresh = useRefreshDeal(tenantId, journeyId);
@@ -69,9 +90,7 @@ function InsuranceSource({ insurance, tenantId, journeyId, accessToken }: {
         </>
       ) : (
         <small title={insurance.basis ?? undefined}>
-          {insurance.source === 'SELF' ? 'Self: premium not in the deal'
-            : insurance.inDeal === false ? 'Not confirmed in-house: premium not in the deal until confirmed'
-              : 'Inhouse: premium in the deal'}
+          {insurancePremiumText(insurance)}
           {insuranceDecidedText(insurance)}</small>
       )}
       {save.isError ? <small className="j360-insurance-source__error">{save.error instanceof Error ? save.error.message : 'Could not save.'}</small> : null}

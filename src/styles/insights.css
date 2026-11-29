@@ -299,3 +299,6 @@
   .ins .ins-field input, .ins .ins-field select { min-width: 0; padding: 0 8px; }
   .ins .ins-quick { flex-basis: 100%; }
 }
+
+/* Dealer principal view (2026-11-29): the list of published sources inside a card. */
+.ins .ins-sources { margin: 0; padding: 0 16px 16px 34px; display: grid; gap: 6px; font-size: .875rem; color: var(--ins-text-2); }

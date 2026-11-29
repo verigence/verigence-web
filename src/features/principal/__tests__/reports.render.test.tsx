@@ -1,0 +1,180 @@
+import type { ReactElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+
+import { principalReportFromParam, PRINCIPAL_REPORT_INFO } from '../principalCatalog';
+import ConsultantsReport from '../reports/ConsultantsReport';
+import DeliveriesReport from '../reports/DeliveriesReport';
+import MarketReport from '../reports/MarketReport';
+import ProductsReport from '../reports/ProductsReport';
+import ScopeDiscountReport from '../reports/ScopeDiscountReport';
+import StockReport from '../reports/StockReport';
+import { PRINCIPAL_REPORTS } from '../../../services/audit-core/uc03PrincipalInsights';
+import type {
+  ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
+  ScopeDiscountInsight, StockBlock, StockInsight,
+} from '../../../services/audit-core/uc03PrincipalInsights';
+
+const render = (element: ReactElement) => renderToString(<MemoryRouter>{element}</MemoryRouter>);
+/** The words a reader sees, without the markup between them. */
+const words = (html: string) => html.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
+
+const envelope = <R extends PrincipalEnvelope['report']>(report: R) => ({
+  report, asOfUtc: '2026-11-29T12:00:00+00:00',
+  filters: { dealerId: null, outletId: null, from: null, to: null, dateBasis: 'Delivery date' },
+  scope: { projectWide: true, dealers: [] }, period: { first: '2026-10-01', last: '2026-11-28' }, notes: ['How it is read.'],
+});
+
+const delivery = (over: Partial<DeliveryBlock> = {}): DeliveryBlock => ({
+  deliveries: 1563, sharePercent: 100, inscope: 1348, outscope: 188, otherScope: 27, withStatement: 1531, billedDeals: 1455,
+  billedValue: 1_997_428_638, typicalExShowroom: 1_069_500, typicalDaysToDeliver: 16, daysMeasuredOn: 1428, openBookings: 1256, ...over,
+});
+const deliveries: DeliveriesInsight = {
+  ...envelope('deliveries'),
+  basis: { deliveries: 1563, openBookings: 1256, thinBelow: 5, withStatement: 1531, modelNotResolved: 126, dealTypeNotSet: 27,
+    dateFromGatePass: 1189, dateFromRecord: 1, dateFromStart: 373 },
+  network: delivery(), dealerNames: ['Dealer A', 'Dealer B'],
+  months: [{ month: '2026-10', deliveries: 679, openBookings: 388, byDealer: { 'Dealer A': 400, 'Dealer B': 279 } },
+    { month: '2026-11', deliveries: 883, openBookings: 861, byDealer: { 'Dealer A': 480, 'Dealer B': 403 } }],
+  customerTypes: [{ key: 'INDIVIDUAL', label: 'Individual', deliveries: 1133 }, { key: 'CORPORATE', label: 'Corporate', deliveries: 407 }],
+  daysToDeliverBands: [{ band: 'Within 7 days', deals: 313 }, { band: '8–15 days', deals: 384 }],
+  dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, ...delivery({ deliveries: 880, openBookings: 700 }) }],
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, ...delivery({ deliveries: 500, openBookings: 300 }) }],
+  models: [{ key: 'SUV', label: 'SUV', parent: 'PV', thin: false, ...delivery({ deliveries: 370, openBookings: 161 }) }],
+  categories: [{ key: 'PV', label: 'PV', parent: null, thin: false, ...delivery({ deliveries: 824 }) }],
+};
+
+const cell = (percent: number, count: number, perDelivery: number | null) => ({ count, percent, amount: null, typical: 2000, perDelivery });
+const productSet = { finance: cell(88.8, 1359, null), insurance: cell(67.2, 1029, 37102), rsa: cell(28.2, 432, 725) };
+const products: ProductsInsight = {
+  ...envelope('products'),
+  basis: { deliveries: 1563, statementDeals: 1531, withoutStatement: 32, thinBelow: 10 },
+  products: [{ key: 'finance', label: 'Finance', how: '' }, { key: 'insurance', label: 'In-house insurance', how: '' }, { key: 'rsa', label: 'RSA', how: '' }],
+  network: { deals: 1531, products: productSet, perDelivery: 57374 },
+  insuranceChannels: [{ key: 'INHOUSE_STATEMENT', label: 'In-house: premium on the statement', deals: 967, inhouse: true },
+    { key: 'OUTSIDE_UNCONFIRMED', label: 'Outside the dealer\'s code, not confirmed', deals: 325, inhouse: false }],
+  dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deals: 661, products: productSet, perDelivery: 56605 }],
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, deals: 300, products: productSet, perDelivery: 60000 }],
+  models: [], scopes: [],
+};
+
+const side = (over: Partial<ScopeBlock> = {}): ScopeBlock => ({
+  deliveries: 1322, discounted: 925, given: 27_942_789, perCar: 21137, givenPercent: 1.62, typical: 25000, excess: 1_164_855,
+  excessDeals: 171, excessPerCar: 881, excessDealsPercent: 12.9, thin: false, ...over,
+});
+const outside = side({ deliveries: 184, given: 5_901_931, perCar: 32076, givenPercent: 2.34, excess: 303_280, excessDeals: 34, excessPerCar: 1648, excessDealsPercent: 18.5 });
+const split = { deliveries: 1531, inscope: side(), outscope: outside, all: side({ deliveries: 1531 }), perCarGap: 10939 };
+const discount: ScopeDiscountInsight = {
+  ...envelope('discount'),
+  basis: { deliveries: 1563, billedDeliveries: 1531, withoutDealSheet: 32, otherScope: 25, thinBelow: 5, oldStockDays: 90 },
+  network: split,
+  models: [{ key: 'SUV', label: 'SUV', parent: 'PV', ...split, inscope: side({ deliveries: 168, perCar: 32105 }),
+    outscope: side({ deliveries: 4, perCar: 44521, thin: true, excess: 140000, excessDeals: 8 }), perCarGap: 12416 }],
+  dealers: [{ key: 'a', label: 'Dealer A', parent: null, ...split }], outlets: [],
+  ageBands: [{ band: '0–30 days', ...side({ deliveries: 470, perCar: 20638 }) }, { band: '90–179 days', ...side({ deliveries: 119, perCar: 35864 }) }],
+  byDiscount: [{ key: 'CASH_DISCOUNT', label: 'Dealer cash / additional discount', inscope: 5_253_635, outscope: 1_253_683, other: 0 }],
+};
+
+const consultants: ConsultantsInsight = {
+  ...envelope('consultants'),
+  basis: { deliveries: 1563, named: 1433, notNamed: 130, fromDms: 602, fromForm: 757, formAsDms: 74, listedFrom: 5,
+    consultantsListed: 1, consultantsWithFew: 348, deliveriesWithFew: 582 },
+  products: products.products,
+  network: { ...side({ deliveries: 1531, perCar: 22213, givenPercent: 1.69 }), statementDeals: 1531, products: { finance: 88.8, insurance: 67.2, rsa: 28.2 } },
+  consultants: [{ key: 'a|ASHA ROUT', consultant: 'Asha Rout', dealer: 'Dealer A', outlet: 'Dealer A - Town', deliveries: 24, topModel: 'SUV',
+    billedDeliveries: 24, given: 720000, perCar: 30000, givenPercent: 2.9, index: 1.42, aboveExpected: 213000, excess: 67900, excessDeals: 6,
+    statementDeals: 24, products: { finance: 91.7, insurance: 58.3, rsa: 25 }, outscope: 3 }],
+};
+
+const stockBlock = (over: Partial<StockBlock> = {}): StockBlock => ({
+  measured: 1506, averageAge: 51, typicalAge: 43, oldestAge: 852, old: 137, oldPercent: 9.1, veryOld: 16,
+  bands: { '0–30 days': 476, '31–60 days': 735, '61–89 days': 158, '90–179 days': 121, '180 days and above': 16 },
+  oldPerCar: 36939, freshPerCar: 21187, oldDiscount: 4_950_000, ...over,
+});
+const stock: StockInsight = {
+  ...envelope('stock'),
+  basis: { deliveries: 1563, measured: 1506, notMeasured: 57, oldStockDays: 90, thinBelow: 10 },
+  bandLabels: ['0–30 days', '31–60 days', '61–89 days', '90–179 days', '180 days and above'],
+  network: stockBlock(),
+  dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, ...stockBlock({ measured: 664, old: 62, oldPercent: 9.3, veryOld: 9 }) }],
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, ...stockBlock({ measured: 300, old: 30, oldPercent: 10, veryOld: 4 }) }],
+  models: [{ key: 'SUV', label: 'SUV', parent: 'PV', thin: false, ...stockBlock({ measured: 207, old: 35, oldPercent: 16.9, veryOld: 3 }) }],
+  discountByAge: discount.ageBands,
+  madeMonths: [{ month: '2026-09', vehicles: 629 }, { month: '2026-10', vehicles: 542 }],
+  oldest: [{ journeyId: 'j1', reference: 'DLA-TW-261101-004', dealer: 'Dealer A', outlet: 'Dealer A - Town', model: 'SUV', variant: 'Top',
+    ageDays: 507, madeMonth: '2025-06', deliveryDate: '2026-11-20', dealType: 'Outscope', given: 240000, consultant: 'Asha Rout' }],
+};
+
+const market: MarketInsight = {
+  ...envelope('market'),
+  basis: { publishedMonths: ['2026-09', '2026-10'], deliveryMonths: ['2026-10', '2026-11'], monthsInBoth: ['2026-10'], latestPublished: '2026-10',
+    homeMaker: 'Mahindra & Mahindra', geography: 'India', collectedOn: '2026-11-29', monthToDate: '2026-11', minUnits: 50 },
+  months: ['2026-09', '2026-10', '2026-11'],
+  industry: [{ segment: 'PV', months: ['2026-09', '2026-10'], total: [427213, 507768],
+    makers: [{ maker: 'Maruti Suzuki', units: [169132, 211996], share: [39.59, 41.75] }, { maker: 'Mahindra & Mahindra', units: [57343, 64982], share: [13.42, 12.8] }] }],
+  home: [{ segment: 'PV', maker: 'Mahindra & Mahindra', units: [57343, 64982, null], changePercent: [null, 13.3, null], sharePercent: [13.42, 12.8, null],
+    industry: [427213, 507768, null], industryChangePercent: [null, 18.9, null], dealerships: [null, 392, 522], dealershipsChangePercent: [null, null, 33.2],
+    perThousand: [null, 6.03, null] }],
+  dealers: [{ dealer: 'Dealer A', segments: [{ segment: 'PV', units: [null, 179, 204] }], total: [null, 325, 347] }],
+  sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
+};
+
+describe('the Dealer principal reports render what the server sent', () => {
+  it('every report has a tab, and an unknown one opens Deliveries', () => {
+    expect(PRINCIPAL_REPORTS.every((key) => PRINCIPAL_REPORT_INFO[key].label)).toBe(true);
+    expect(principalReportFromParam('stock')).toBe('stock');
+    expect(principalReportFromParam('sales')).toBe('deliveries');
+    expect(principalReportFromParam(null)).toBe('deliveries');
+  });
+
+  it('deliveries: the count by the VIN rule, and the bookings still open', () => {
+    const text = words(render(<DeliveriesReport data={deliveries} />));
+    expect(text).toContain('1,563');
+    expect(text).toContain('Vehicle VIN / chassis on file');
+    expect(text).toContain('Bookings still open');
+    expect(text).toContain('1,256');
+    expect(text).toContain('Delivery date from the gate pass on 1,189 deliveries');
+  });
+
+  it('products: of deliveries with the statement, and what is charged per delivery', () => {
+    const text = words(render(<ProductsReport data={products} />));
+    expect(text).toContain('In-house insurance');
+    expect(text).toContain('67%');
+    expect(text).toContain('₹57,374');
+    expect(text).toContain('32 deliveries have no statement yet');
+  });
+
+  it('discount: Outscope set against Inscope', () => {
+    const text = words(render(<ScopeDiscountReport data={discount} />));
+    expect(text).toContain('₹21,137');
+    expect(text).toContain('₹32,076');
+    expect(text).toContain('₹10,939');
+    expect(text).toContain('Average discount per car, by model');
+    expect(text).toContain('Few');   // four Outscope deliveries of a model are marked
+  });
+
+  it('sales consultants: listed with their index and what they sell', () => {
+    const text = words(render(<ConsultantsReport data={consultants} />));
+    expect(text).toContain('Asha Rout');
+    expect(text).toContain('1.42');
+    expect(text).toContain('348 more names have fewer than 5 deliveries each');
+  });
+
+  it('stock age: who sells older stock, and the oldest vehicles', () => {
+    const text = words(render(<StockReport data={stock} />));
+    expect(text).toContain('90 days and older');
+    expect(text).toContain('137');
+    expect(text).toContain('₹36,939');
+    expect(text).toContain('DLA-TW-261101-004');
+    expect(text).toContain('507 days');
+  });
+
+  it('market: the published month beside the dealerships, the current month marked to date', () => {
+    const text = words(render(<MarketReport data={market} />));
+    expect(text).toContain('64,982');
+    expect(text).toContain('(to date)');
+    expect(text).toContain('FADA October retail');
+    expect(text).toContain('6.03');
+  });
+});

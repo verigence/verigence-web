@@ -12,6 +12,10 @@ The app's build number is added by the release workflow and is not written here.
 
 ## [Unreleased]
 
+### Changed
+- **Deal – discounts**: a discount line now says the same thing as the Excess discount list and the Audit Summary. "More than entitled" shows only where the list counts it as excess; other lines say why they are not judged as excess (entitlement not known, NDC reading in doubt, excess unless insurance was in-house) or that the scheme's free accessories were charged and taken off.
+- **Excess discount**: cash above the scheme's cash offer is excess and shows why on the row. The separate "Kit given as cash" list is removed; those rows are in "Over entitlement".
+
 ## [1.10.0] - 2026-11-28
 
 ### Added

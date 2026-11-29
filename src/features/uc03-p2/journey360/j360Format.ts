@@ -72,6 +72,23 @@ export const FLAG_LABELS: Record<string, string> = {
   BENEFIT_NOT_NAMED: 'Benefit not named',
 };
 
+/** A discount line's judgment when it is neither within nor plainly above / below its entitlement
+ *  (2026-11-29): said on the Deal in the words the Excess discount list uses. */
+export const VERDICT_LABELS: Record<string, string> = {
+  ENTITLEMENT_UNKNOWN: 'Entitlement not known',
+  OVER_UNLESS_INHOUSE: 'Excess unless insurance was in-house',
+  READING_IN_DOUBT: 'NDC reading in doubt',
+  NOT_JUDGED: 'Not judged yet',
+};
+
+/** Why the line was judged as it was, as a sentence; null when there is nothing to add. */
+export function verdictNote(verdict: { status: string; reason?: string | null } | null | undefined): string | null {
+  const reason = verdict?.reason?.trim();
+  if (!verdict || !reason) return null;
+  const text = reason.charAt(0).toUpperCase() + reason.slice(1);
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
 export const CONTROL_STATUS: Record<string, { label: string; tone: string }> = {
   FAIL: { label: 'Issue', tone: 'danger' },
   ERROR_TERMINAL: { label: 'Could not run', tone: 'danger' },

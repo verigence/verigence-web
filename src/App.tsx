@@ -94,6 +94,7 @@ const RuleCatalogPage = lazy(() => import('./pages/RuleCatalogPage'));
 const RuleAuthoringPage = lazy(() => import('./pages/RuleAuthoringPage'));
 const DailyOpsPage = lazy(() => import('./pages/DailyOpsPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const DealerPrincipalPage = lazy(() => import('./pages/DealerPrincipalPage'));
 const HrSupportPage = lazy(() => import('./pages/hr/HrSupportPage'));
 const HrSupportNewPage = lazy(() => import('./pages/hr/HrSupportNewPage'));
 const HrSupportTicketPage = lazy(() => import('./pages/hr/HrSupportTicketPage'));
@@ -404,6 +405,7 @@ export default function App() {
               <Route path="/rule-catalog/new" element={<LegacyScreen to={() => '/p2/bookings'}><RuleAuthoringPage /></LegacyScreen>} />
               <Route path="/daily-ops" element={<OperationalShellPage><DailyOpsPage /></OperationalShellPage>} />
               <Route path="/analytics" element={<OperationalShellPage><AnalyticsPage /></OperationalShellPage>} />
+              <Route path="/analytics/principal" element={<OperationalShellPage><DealerPrincipalPage /></OperationalShellPage>} />
 
               {/* Phase 2 is additive. Existing links/routes above remain unchanged. */}
               <Route path="/p2/home" element={<OperationalPage><P2MyWorkPage /></OperationalPage>} />

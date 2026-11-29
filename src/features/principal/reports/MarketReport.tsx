@@ -29,6 +29,55 @@ const last = <T,>(values: (T | null)[]): { index: number; value: T } | null => {
 };
 const change = (value: number | null | undefined) => (value == null ? '—' : `${signed(value, 1)}%`);
 
+interface StateRow { key: string; month: string; segment: string; home: number | null; homeShare: number | null; dealerships: number | null; share: number | null; byDealer: Record<string, string> }
+
+/** The state: the maker's registrations there by month, and each dealership's deliveries as a share of them. */
+function StateSection({ data }: { data: MarketInsight }) {
+  const state = data.state!;
+  const label = (month: string) => `${monthLabel(month)}${month === state.monthToDate ? ' (to date)' : ''}`;
+  const dealers = [...new Set(state.segments.flatMap((segment) => segment.dealers.map((dealer) => dealer.dealer)))];
+  const rows: StateRow[] = state.segments.flatMap((segment) => state.months.map((month, index) => ({
+    key: `${segment.segment}-${month}`, month, segment: segment.segment, home: segment.home[index], homeShare: segment.homeSharePercent[index],
+    dealerships: segment.dealerships[index], share: segment.dealershipsSharePercent[index],
+    byDealer: Object.fromEntries(segment.dealers.map((dealer) => [dealer.dealer,
+      dealer.units[index] == null ? '—' : `${count(dealer.units[index])}${dealer.sharePercent[index] == null ? '' : ` · ${percent(dealer.sharePercent[index], 1)}`}`])),
+  }))).filter((row) => row.dealerships != null);
+  const columns: Column<StateRow>[] = [
+    { key: 'month', label: 'Month', value: (row) => row.month, render: (row) => label(row.month) },
+    { key: 'segment', label: 'Segment', value: (row) => row.segment, render: (row) => SEGMENT_NAME[row.segment] ?? row.segment },
+    { key: 'home', label: `${data.basis.homeMaker} registered in ${state.geography}`, numeric: true, value: (row) => row.home, render: (row) => count(row.home) },
+    { key: 'homeShare', label: 'Maker share', numeric: true, value: (row) => row.homeShare, render: (row) => percent(row.homeShare, 1) },
+    { key: 'dealerships', label: 'Dealerships\' deliveries', numeric: true, value: (row) => row.dealerships, render: (row) => count(row.dealerships) },
+    { key: 'share', label: 'Share of the maker\'s registrations', numeric: true, value: (row) => row.share, render: (row) => percent(row.share, 1) },
+    ...dealers.map((dealer): Column<StateRow> => ({ key: `dealer-${dealer}`, label: dealer, numeric: true, value: (row) => row.byDealer[dealer] ?? '—' })),
+  ];
+  return (
+    <>
+      <div className="ins-grid">
+        {state.segments.map((segment) => (
+          <Section key={segment.segment} title={`${state.geography}: ${segment.label}`}
+                   description={`Registrations by maker and month (VAHAN). ${data.basis.homeMaker} is drawn in red.`}>
+            <Chart label={`${state.geography} ${segment.segment} registrations by maker and month`} height={340} empty="No figure on file."
+                   option={barOption({
+                     stacked: true, categories: state.months.map((month) => label(month)),
+                     series: segment.makers.slice(0, 7).map((maker, index) => ({
+                       name: maker.maker, color: maker.maker === data.basis.homeMaker ? TONE.danger : SERIES[(index + 1) % SERIES.length], data: maker.units })),
+                   })} />
+          </Section>
+        ))}
+      </div>
+      <Section title={`Each dealership against ${data.basis.homeMaker} in ${state.geography}`}
+               description="A dealership's deliveries in Verigence, and their share of the maker's registrations in the state that month. A guide: a vehicle is registered some days after delivery.">
+        <DataTable columns={columns} rows={rows} rowKey={(row) => row.key} csvName="dealerships-against-state-registrations"
+                   caption="Dealership deliveries against the maker's state registrations" empty="No month has both deliveries and registrations yet." />
+        <p className="ins-footnote">
+          Read on {dayLabel(state.collectedOn)} from the <a className="ins-link" href={state.source.url} target="_blank" rel="noreferrer">VAHAN dashboard</a>: {state.source.title}.
+        </p>
+      </Section>
+    </>
+  );
+}
+
 /** The market: the maker's and the industry's published retail, beside each dealership's deliveries. */
 export default function MarketReport({ data }: { data: MarketInsight }) {
   const basis = data.basis;
@@ -120,6 +169,8 @@ export default function MarketReport({ data }: { data: MarketInsight }) {
                  }) : null} />
         </Section>
       </div>
+
+      {data.state ? <StateSection data={data} /> : null}
 
       <Section title="Month on month: the industry, the maker and the dealerships"
                description={`On month is the change from the month before. Nothing is worked out from a month with fewer than ${basis.minUnits} units.`}>

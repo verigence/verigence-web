@@ -234,6 +234,17 @@ export interface MarketInsight extends PrincipalEnvelope {
     industryChangePercent: Series; dealerships: Series; dealershipsChangePercent: Series; perThousand: Series;
   }[];
   dealers: { dealer: string; segments: { segment: string; units: Series }[]; total: Series }[];
+  /** The state the dealerships sell in: registrations by maker, and each dealership's deliveries against the maker's. */
+  state: {
+    geography: string; collectedOn: string; monthToDate: string | null; months: string[];
+    source: { title: string; url: string };
+    segments: {
+      segment: string; label: string; totalLabel: string; total: Series; makers: { maker: string; units: Series }[];
+      home: Series; homeSharePercent: Series; homeChangePercent: Series;
+      dealers: { dealer: string; units: Series; sharePercent: Series }[];
+      dealerships: Series; dealershipsSharePercent: Series;
+    }[];
+  } | null;
   sources: { month: string; segment: string; title: string; url: string }[];
 }
 

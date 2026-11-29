@@ -117,6 +117,12 @@ const market: MarketInsight = {
     industry: [427213, 507768, null], industryChangePercent: [null, 18.9, null], dealerships: [null, 392, 522], dealershipsChangePercent: [null, null, 33.2],
     perThousand: [null, 6.03, null] }],
   dealers: [{ dealer: 'Dealer A', segments: [{ segment: 'PV', units: [null, 179, 204] }], total: [null, 325, 347] }],
+  state: { geography: 'Odisha', collectedOn: '2026-11-29', monthToDate: '2026-11', months: ['2026-10', '2026-11'],
+    source: { title: 'VAHAN, Odisha, Maker by Month', url: 'https://example.org/vahan' },
+    segments: [{ segment: 'PV', label: 'Cars and SUVs', totalLabel: 'Ten makers', total: [11059, 7406],
+      makers: [{ maker: 'Maruti Suzuki', units: [4545, 2622] }, { maker: 'Mahindra & Mahindra', units: [1515, 997] }],
+      home: [1515, 997], homeSharePercent: [13.7, 13.5], homeChangePercent: [null, -34.2],
+      dealers: [{ dealer: 'Dealer A', units: [179, 204], sharePercent: [11.8, 20.5] }], dealerships: [392, 522], dealershipsSharePercent: [25.9, 52.4] }] },
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
 };
 
@@ -176,5 +182,9 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('(to date)');
     expect(text).toContain('FADA October retail');
     expect(text).toContain('6.03');
+    expect(text).toContain('Each dealership against Mahindra & Mahindra in Odisha');
+    expect(text).toContain('1,515');
+    expect(text).toContain('25.9%');
+    expect(text).toContain('179 · 11.8%');
   });
 });

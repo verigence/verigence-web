@@ -97,6 +97,12 @@ export default function AnalyticsPage() {
   })?.key;
   const forbidden = query.error instanceof AuditCoreHttpError && query.error.status === 403;
 
+  // The dealership and outlet carry over; the dates do not (there they are delivery dates).
+  const principalParams = new URLSearchParams();
+  if (filters.dealerId) principalParams.set('dealer', filters.dealerId);
+  if (filters.outletId) principalParams.set('outlet', filters.outletId);
+  const principalLink = `/analytics/principal${principalParams.toString() ? `?${principalParams.toString()}` : ''}`;
+
   return (
     <div className="ins">
       <PageHeader eyebrow="Analytics" title={meta.title} description={meta.description} />
@@ -108,6 +114,8 @@ export default function AnalyticsPage() {
             {ANALYTICS_REPORTS[key].label}
           </Link>
         ))}
+        {/* Product owner 2026-11-29 ("add new tab"): the delivered-only reports open from here, on their own page. */}
+        <Link to={principalLink} className="ins-tabs__jump">Dealer principal view →</Link>
       </nav>
 
       {!tenantId ? (

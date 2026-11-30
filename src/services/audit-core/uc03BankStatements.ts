@@ -161,7 +161,7 @@ export const RECEIPT_OUTCOMES: Record<ReceiptOutcome, { label: string; tone: 'ok
   OUTSIDE_DATES: { label: 'Outside statement dates', tone: 'open' },
   MATCHED: { label: 'Found in bank', tone: 'ok' },
   CASH: { label: 'Cash', tone: 'open' },
-  CARD: { label: 'Card', tone: 'open' },
+  CARD: { label: 'Card / UPI gateway / POS', tone: 'open' },
 };
 
 export const JOURNEY_STATUSES: Record<JourneyStatus, { label: string; tone: 'ok' | 'warn' | 'bad' | 'open' }> = {

@@ -55,6 +55,8 @@
 .ins .ins-tabs a { padding: 12px 16px; border-top: 2px solid transparent; background: #e0e0e0; color: var(--ins-text-2);
   font-size: .875rem; text-decoration: none; white-space: nowrap; }
 .ins .ins-tabs a:hover { background: #d1d1d1; color: var(--ins-text); }
+.ins .ins-tabs a.ins-tabs__jump { background: #edf5ff; color: var(--ins-interactive); font-weight: 600; }
+.ins .ins-tabs a.ins-tabs__jump:hover { background: #d0e2ff; color: var(--ins-interactive); }
 .ins .ins-tabs a.is-selected { background: var(--ins-layer); color: var(--ins-text); border-top-color: var(--ins-interactive); font-weight: 600; }
 
 .ins .ins-notification { padding: 12px 16px; border-left: 3px solid var(--ins-interactive); background: #edf5ff; font-size: .875rem; }

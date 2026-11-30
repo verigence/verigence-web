@@ -94,12 +94,18 @@ export default function DealerPrincipalPage() {
   })?.key;
   const forbidden = query.error instanceof AuditCoreHttpError && query.error.status === 403;
   const dated = meta.dates !== 'none';
+  // Back to the Sales analytics page with the same dealership and outlet (its dates are booking dates).
+  const salesParams = new URLSearchParams();
+  if (filters.dealerId) salesParams.set('dealer', filters.dealerId);
+  if (filters.outletId) salesParams.set('outlet', filters.outletId);
+  const salesLink = `/analytics${salesParams.toString() ? `?${salesParams.toString()}` : ''}`;
 
   return (
     <div className="ins">
       <PageHeader eyebrow="Analytics · Dealer principal view" title={meta.title} description={meta.description} />
 
       <nav className="ins-tabs" aria-label="Dealer principal reports">
+        <Link to={salesLink} className="ins-tabs__jump">← Sales analytics</Link>
         {PRINCIPAL_REPORTS.map((key) => (
           <Link key={key} to={reportLink(key)} replace aria-current={key === report ? 'page' : undefined}
                 className={key === report ? 'is-selected' : undefined}>

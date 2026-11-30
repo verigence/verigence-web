@@ -7,12 +7,13 @@ import { principalReportFromParam, PRINCIPAL_REPORT_INFO } from '../principalCat
 import ConsultantsReport from '../reports/ConsultantsReport';
 import DeliveriesReport from '../reports/DeliveriesReport';
 import MarketReport from '../reports/MarketReport';
+import OutreachReport from '../reports/OutreachReport';
 import ProductsReport from '../reports/ProductsReport';
 import ScopeDiscountReport from '../reports/ScopeDiscountReport';
 import StockReport from '../reports/StockReport';
 import { PRINCIPAL_REPORTS } from '../../../services/audit-core/uc03PrincipalInsights';
 import type {
-  ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
+  ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, OutreachInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
   ScopeDiscountInsight, StockBlock, StockInsight,
 } from '../../../services/audit-core/uc03PrincipalInsights';
 
@@ -126,6 +127,16 @@ const market: MarketInsight = {
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
 };
 
+const outreach: OutreachInsight = {
+  ...envelope('outreach'),
+  basis: { bookings: 2251, invoiced: 1011, cancelled: 77, inVerigence: 1600, withPin: 2251, pinOnMap: 2240, withDistrict: 2251, pins: 504,
+    districts: 24, firstBooking: '2026-10-01', lastBooking: '2026-11-27', dumpUpTo: '2026-11-28', kycCompared: 971, kycSamePin: 700,
+    kycSameDistrict: 803, thinBelow: 10 },
+  dealerNames: ['Dealer A'], districts: [], pins: [], sources: [], enquiryTypes: [], purchaseTypes: [], financeBy: [], fuels: [],
+  map: { boundaries: [], cells: [], localities: {}, outlets: [], offMap: 0 },
+  kycMap: { cells: [], localities: {}, offMap: 0, placed: 1480, noFile: 651, noPin: 120 },
+};
+
 describe('the Dealer principal reports render what the server sent', () => {
   it('every report has a tab, and an unknown one opens Deliveries', () => {
     expect(PRINCIPAL_REPORTS.every((key) => PRINCIPAL_REPORT_INFO[key].label)).toBe(true);
@@ -174,6 +185,16 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('₹36,939');
     expect(text).toContain('DLA-TW-261101-004');
     expect(text).toContain('507 days');
+  });
+
+  it('customer outreach: the map can place the bookings by the DMS PIN or the KYC PIN', () => {
+    const text = words(render(<OutreachReport data={outreach} />));
+    expect(text).toContain('Place customers on the map by');
+    expect(text).toContain('DMS PIN');
+    expect(text).toContain('KYC PIN');
+    expect(text).toContain('2,251 of 2,251 DMS bookings carry one');
+    // An older server without the KYC placement: no switch is offered.
+    expect(words(render(<OutreachReport data={{ ...outreach, kycMap: undefined }} />))).not.toContain('Place customers on the map by');
   });
 
   it('market: the published month beside the dealerships, the current month marked to date', () => {

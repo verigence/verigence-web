@@ -1,17 +1,28 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 
 import { barOption, donutOption, SERIES, TONE } from '../../insights/charts/chartOptions';
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, dayLabel, percent } from '../../insights/insightFormat';
-import { CellBar, DataTable, Section, Tiles, type Column } from '../../insights/InsightParts';
+import { CellBar, DataTable, Section, Switcher, Tiles, type Column } from '../../insights/InsightParts';
 import type { OutreachInsight, OutreachPinRow, OutreachSplitRow } from '../../../services/audit-core/uc03PrincipalInsights';
 
 // The map brings the chart library's map with it: loaded only when this report is opened.
 const CustomerMap = lazy(() => import('../../insights/reports/CustomerMap'));
 
+const PIN_SOURCES = [
+  { value: 'dms', label: 'DMS PIN' },
+  { value: 'kyc', label: 'KYC PIN' },
+] as const;
+type PinSource = (typeof PIN_SOURCES)[number]['value'];
+
 /** Customer outreach: where the DMS's bookings come from (the DMS PIN code), and how they came. */
 export default function OutreachReport({ data }: { data: OutreachInsight }) {
   const basis = data.basis;
+  // Product owner 2026-11-30: the map places the same bookings by the DMS PIN or by the KYC PIN.
+  const [pinSource, setPinSource] = useState<PinSource>('dms');
+  const kyc = data.kycMap;
+  const byKyc = pinSource === 'kyc' && kyc != null;
+  const mapData = byKyc ? { ...data.map, cells: kyc.cells, localities: kyc.localities, offMap: kyc.offMap } : data.map;
   const dealers = data.dealerNames;
   const districts = data.districts.slice(0, 18);
   const sources = data.sources.slice(0, 17);
@@ -60,8 +71,22 @@ export default function OutreachReport({ data }: { data: OutreachInsight }) {
         { label: 'DMS dump up to', value: dayLabel(basis.dumpUpTo) || '—', detail: 'The newest booking dump on file' },
       ]} />
 
+      {kyc ? (
+        <section className="ins-toolbar" aria-label="Which PIN code places the customer on the map">
+          <div className="ins-field ins-pinsource">
+            <label>Place customers on the map by</label>
+            <Switcher label="Place customers on the map by" options={PIN_SOURCES} value={pinSource} onChange={setPinSource} />
+          </div>
+          <p className="ins-footnote ins-pinsource__note">
+            {byKyc
+              ? `The PIN on the KYC papers of the booking's Verigence file: ${count(kyc.placed)} of ${count(basis.bookings)} DMS bookings placed. ${count(kyc.noFile)} have no file in Verigence yet and ${count(kyc.noPin)} have no KYC PIN read.`
+              : `The customer's mailing PIN as keyed in the DMS: ${count(basis.withPin)} of ${count(basis.bookings)} DMS bookings carry one.`}
+          </p>
+        </section>
+      ) : null}
+
       <Suspense fallback={<section className="ins-card"><p className="ins-empty" aria-busy="true">Loading the map…</p></section>}>
-        <CustomerMap data={data.map} products={[]} thinBelow={basis.thinBelow} />
+        <CustomerMap data={mapData} products={[]} thinBelow={basis.thinBelow} />
       </Suspense>
 
       <div className="ins-grid">

@@ -217,6 +217,8 @@ export interface OutreachInsight extends PrincipalEnvelope {
   financeBy: OutreachSplitRow[];
   fuels: OutreachSplitRow[];
   map: CustomerMapData;
+  /** The same bookings placed by the PIN on the KYC papers of their Verigence file (boundaries and outlets are `map`'s). */
+  kycMap?: Pick<CustomerMapData, 'cells' | 'localities' | 'offMap'> & { placed: number; noFile: number; noPin: number };
 }
 
 // --------------------------------------------------------------------------- the market

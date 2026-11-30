@@ -304,3 +304,7 @@
 
 /* Dealer principal view (2026-11-29): the list of published sources inside a card. */
 .ins .ins-sources { margin: 0; padding: 0 16px 16px 34px; display: grid; gap: 6px; font-size: .875rem; color: var(--ins-text-2); }
+
+/* Customer outreach (2026-11-30): the line beside the DMS PIN / KYC PIN switch. */
+.ins .ins-pinsource { flex: 0 0 auto; min-width: 0; }
+.ins .ins-pinsource__note { flex: 1 1 320px; align-self: center; }

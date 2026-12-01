@@ -10,6 +10,7 @@ import {
   RECEIPT_OUTCOMES,
   dealerFromStatementName,
   downloadBankReport,
+  downloadNotVerifiedReport,
   getBankSetup,
   getBankStatement,
   listBankStatements,
@@ -162,6 +163,22 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
       onError(cause instanceof Error ? cause.message : 'The report could not be downloaded.');
     }
   };
+  const today = new Date();
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const [range, setRange] = useState({ from: iso(new Date(today.getFullYear(), today.getMonth(), 1)), to: iso(today) });
+  const [rangeBusy, setRangeBusy] = useState(false);
+  const exportNotVerified = async () => {
+    onError(null);
+    setRangeBusy(true);
+    try {
+      save(await downloadNotVerifiedReport(tenantId!, { ...range, dealerId: dealerId || undefined }, accessToken),
+        `Bank-Not-Verified_${range.from}_to_${range.to}.xlsx`);
+    } catch (cause) {
+      onError(cause instanceof Error ? cause.message : 'The report could not be downloaded.');
+    } finally {
+      setRangeBusy(false);
+    }
+  };
   const recheck = async (statementId: string) => {
     setBusy(true);
     onError(null);
@@ -265,6 +282,15 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
               Export to Excel
             </button>
           </div>
+        </div>
+        <div className="p2du-range">
+          <span className="p2du-range__label">Not verified report — receipts dated</span>
+          <label>From <input type="date" value={range.from} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} /></label>
+          <label>To <input type="date" value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} /></label>
+          <button type="button" className="p2w-button p2w-button--secondary" disabled={!enabled || rangeBusy || !range.from || !range.to} onClick={() => void exportNotVerified()}>
+            {rangeBusy ? 'Preparing…' : 'Download'}
+          </button>
+          <span className="p2w-muted">All statements on file together: the Journeys not fully verified, each receipt with why, and the bank credits no receipt explains.</span>
         </div>
         <div className="p2du-tiles">
           <div className="p2du-tile"><span>Receipts checked</span><strong>{total.receipts}</strong><small>{total.matched} found in bank</small></div>

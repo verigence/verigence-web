@@ -46,7 +46,10 @@ export default function GatewaySettlementsCard({ tenantId, accessToken, dealers,
     onError(null);
     try {
       const r: GatewayReport = await uploadGatewaySettlement(tenantId!, { file, dealerId: dealer }, accessToken);
-      setMessage(`${r.payments} payments (${r.newPayments} new) · ${day(r.from)} to ${day(r.to)} · ${r.settlementsOnStatement} of ${r.settlements} settlements on a bank statement on file`);
+      setMessage(`${r.payments} payments (${r.newPayments} new) · ${day(r.from)} to ${day(r.to)} · ${r.settlementsOnStatement} of ${r.settlements} settlements on a bank statement on file · checking the receipts now; the figures update in a minute or two`);
+      for (const wait of [45_000, 120_000]) {
+        window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['bank-statements', tenantId] }); void queryClient.invalidateQueries({ queryKey: ['gateway-settlements', tenantId] }); }, wait);
+      }
       setFile(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['gateway-settlements', tenantId] }),

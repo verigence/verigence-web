@@ -60,6 +60,10 @@ export type BankStatement = {
   uploadedBy: string;
   uploadedAtUtc: string;
   reconciledAtUtc: string | null;
+  /** Set on upload: the receipts are being checked by the worker (1 Dec 2026). */
+  checking?: boolean;
+  /** Set on upload: the other accounts read from the same workbook, one sheet each. */
+  alsoRead?: { statementId: string; account: string | null; bankName: string | null; from: string; to: string; credits: number }[];
 };
 
 export type BankReceipt = {

@@ -247,6 +247,29 @@ export function uploadBankStatement(tenantId: string, input: { file: File; deale
   return auditCoreRequest<BankStatement>(`${base(tenantId)}/bank-statements`, { method: 'POST', body: form, accessToken });
 }
 
+/**
+ * A payment gateway's settlement report (PhonePe, product owner 1 Dec 2026): every payment with the
+ * customer, amount, UTR and the settlement it was paid into the bank with. A receipt paid by PhonePe
+ * is found in the bank through it: receipt -> PhonePe payment -> settlement -> bank credit.
+ */
+export type GatewayReport = {
+  reportId: string; dealerId: string; dealerName: string; gateway: string; from: string; to: string;
+  payments: number; paymentTotal: string; newPayments: number; stores: string | null; fileName: string | null;
+  uploadedByName: string | null; uploadedAt: string; settlements: number; settlementsOnStatement: number;
+  receiptsVerifiedForDealer: number;
+};
+
+export function listGatewaySettlements(tenantId: string, accessToken?: string) {
+  return auditCoreRequest<{ reports: GatewayReport[] }>(`${base(tenantId)}/gateway-settlements`, { accessToken, cache: 'no-store' });
+}
+
+export function uploadGatewaySettlement(tenantId: string, input: { file: File; dealerId: string }, accessToken?: string) {
+  const form = new FormData();
+  form.append('file', input.file);
+  form.append('dealerId', input.dealerId);
+  return auditCoreRequest<GatewayReport>(`${base(tenantId)}/gateway-settlements`, { method: 'POST', body: form, accessToken });
+}
+
 export function rematchBankStatement(tenantId: string, statementId: string, accessToken?: string) {
   return auditCoreRequest<BankStatement>(`${base(tenantId)}/bank-statements/${encodeURIComponent(statementId)}/rematch`,
     { method: 'POST', accessToken });

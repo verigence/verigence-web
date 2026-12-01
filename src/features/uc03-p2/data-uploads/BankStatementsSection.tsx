@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import SectionCard from '../../../components/SectionCard';
 import BankAccountsView from './BankAccountsView';
+import GatewaySettlementsCard from './GatewaySettlementsCard';
 import {
   JOURNEY_STATUSES,
   RECEIPT_OUTCOMES,
@@ -243,6 +244,9 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
             </div>
           ) : null}
         </SectionCard>
+      ) : null}
+      {setup.data?.canUpload ? (
+        <GatewaySettlementsCard tenantId={tenantId} accessToken={accessToken} dealers={dealers} dealerId={dealerId} onError={onError} />
       ) : null}
 
       <SectionCard>

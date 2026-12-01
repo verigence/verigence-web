@@ -130,16 +130,23 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
       update(p.id, { state: 'uploading', message: undefined });
       try {
         const s = await uploadBankStatement(tenantId!, { file: p.file, dealerId: p.dealerId, outletId: p.outletId || undefined }, accessToken);
-        const c = s.counts;
+        const others = s.alsoRead ?? [];
         update(p.id, {
           state: 'done',
-          message: `${s.bankName ?? 'Bank'} ${s.accountNumber ?? ''} · ${period(s)} · ${s.creditCount} credits · ${n(c.matched)} of ${n(c.receipts)} receipts found · ${n(c.notFound)} not found${s.readingCheck === 'MISMATCH' ? ' · reading does not agree with the statement totals' : ''}`,
+          message: `${s.bankName ?? 'Bank'} ${s.accountNumber ?? ''} · ${period(s)} · ${s.creditCount} credits`
+            + (others.length ? ` · and ${others.length} more account${others.length > 1 ? 's' : ''} from the workbook: ${others.map((o) => `${o.account ?? '—'} (${o.credits} credits)`).join(', ')}` : '')
+            + `${s.readingCheck === 'MISMATCH' ? ' · reading does not agree with the statement totals' : ''}`
+            + ' · checking against the receipts now; the figures below update in a minute or two',
         });
       } catch (cause) {
         update(p.id, { state: 'failed', message: cause instanceof Error ? cause.message : 'Could not be uploaded.' });
       }
     }
     setBusy(false);
+    // the receipts are checked by the worker after the upload: look again once it has had time
+    for (const wait of [45_000, 120_000]) {
+      window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['bank-statements', tenantId] }); }, wait);
+    }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['bank-statements', tenantId] }),
       queryClient.invalidateQueries({ queryKey: ['bank-matched', tenantId] }),

@@ -286,6 +286,18 @@ export async function downloadBankReport(tenantId: string, month: string, access
   return response.blob();
 }
 
+/**
+ * Excel: the Journeys whose receipts dated within the dates are not all found in the bank, each such
+ * receipt with why, and the bank credits of those dates no receipt explains -- all statements on file
+ * together (product owner 1 Dec 2026: statements come daily, one report over them).
+ */
+export async function downloadNotVerifiedReport(tenantId: string, input: { from: string; to: string; dealerId?: string }, accessToken?: string): Promise<Blob> {
+  const query = new URLSearchParams({ from: input.from, to: input.to });
+  if (input.dealerId) query.set('dealerId', input.dealerId);
+  const response = await auditCoreRawRequest(`${base(tenantId)}/bank-statements/not-verified/file?${query}`, { accessToken });
+  return response.blob();
+}
+
 /** Rupees as the statements print them (Indian grouping), or '—'. */
 export function rupees(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—';

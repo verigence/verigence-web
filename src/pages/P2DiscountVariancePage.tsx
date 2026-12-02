@@ -7,7 +7,7 @@ import '../styles/uc03-p2-excess-discount.css';
 import PageHeader from '../components/PageHeader';
 import {
   applyFilters, breakdown, dateOf, offerLine, readingsLine, dealerOf, dealTypeOf, discountOf, EMPTY_FILTERS, excessOf,
-  filtersFromParams, inView, modelOf, options, outletOf, paramsFromFilters, pcOf, quickRange, sortItems, sourceOf, toCsv, totals,
+  filtersFromParams, inView, modelOf, notConfirmed, options, outletOf, paramsFromFilters, pcOf, quickRange, sortItems, sourceOf, toCsv, totals,
   viewFromParams, type Bucket, type ExcessFilters, type SortKey, type View,
 } from '../features/uc03-p2/excessDiscount/excessDiscount';
 import { getDiscountVariance } from '../services/audit-core/uc03DiscountVariance';
@@ -19,14 +19,16 @@ const PAGE_SIZES = [25, 50, 100];
 /** The lists (product owner 2026-11-06; "Over unless in-house" 2026-11-14). 2026-11-29: an accessories kit
  *  taken as cash is cash above the scheme's cash offer -- excess, in the first list with why; its own list is gone. */
 const VIEWS: { view: View; label: string; amount: string; count: string; empty: string }[] = [
+  // 2026-12-02 (product owner: "put excess discount which is not confirmed with a added tag not confirmed..
+  // but pls show"): the lines nothing confirms are in this list too, tagged; 'doubt' is the same lines alone.
   { view: 'over', label: 'Over entitlement', amount: 'Excess given', count: 'Discounts over entitlement',
     empty: 'No discount given above its entitlement matches these filters.' },
   { view: 'inhouse', label: 'Over unless in-house', amount: 'Over if insurance / EW not in-house',
     count: 'Dealer discounts within a higher grid tier',
     empty: 'No dealer discount here depends on in-house insurance or EW.' },
-  { view: 'doubt', label: 'NDC reading in doubt', amount: 'Over, if the NDC was read right',
-    count: 'Discounts read from an NDC that does not add up',
-    empty: 'No discount here is read from an NDC that does not add up.' },
+  { view: 'doubt', label: 'Not confirmed', amount: 'Excess, not confirmed',
+    count: 'Excess discounts nothing confirms',
+    empty: 'Every excess discount here is confirmed by its NDC page or a second document.' },
   { view: 'unknown', label: 'Entitlement unknown', amount: 'Given, nothing to compare with', count: 'Discounts with no master',
     empty: 'Every discount here has a master to compare with.' },
 ];
@@ -235,7 +237,14 @@ export default function P2DiscountVariancePage() {
 
           {/* KPI tiles */}
           <section className="xd-tiles" aria-label="Totals">
-            <div className={`xd-tile${view === 'over' ? ' is-danger' : ''}`}><span className="xd-tile__label">{meta.amount}</span><strong>{rupees(t.excess)}</strong></div>
+            <div className={`xd-tile${view === 'over' ? ' is-danger' : ''}`}>
+              <span className="xd-tile__label">{meta.amount}</span><strong>{rupees(t.excess)}</strong>
+              {view === 'over' && t.notConfirmed.discounts ? (
+                <span className="xd-secondary">
+                  of which not confirmed {rupees(t.notConfirmed.excess)} · {t.notConfirmed.discounts} discount{t.notConfirmed.discounts === 1 ? '' : 's'}
+                </span>
+              ) : null}
+            </div>
             <div className="xd-tile"><span className="xd-tile__label">Bookings</span><strong>{t.bookings}</strong></div>
             <div className="xd-tile"><span className="xd-tile__label">{meta.count}</span><strong>{t.discounts}</strong></div>
             <div className="xd-tile">
@@ -290,7 +299,7 @@ export default function P2DiscountVariancePage() {
                       {header('discount', 'Discount type')}
                       {view === 'unknown' ? <th scope="col">Why there is nothing to compare with</th> : header('entitled', 'Entitled', true)}
                       {header('given', 'Given', true)}
-                      {view === 'unknown' ? null : header('excess', view === 'kit' ? 'Kit as cash' : view === 'inhouse' ? 'Over if not in-house' : view === 'doubt' ? 'Over if read right' : 'Excess', true)}
+                      {view === 'unknown' ? null : header('excess', view === 'kit' ? 'Kit as cash' : view === 'inhouse' ? 'Over if not in-house' : view === 'doubt' ? 'Excess, not confirmed' : 'Excess', true)}
                       <th scope="col" aria-label="Open" />
                     </tr>
                   </thead>
@@ -328,9 +337,10 @@ export default function P2DiscountVariancePage() {
                             : item.givenDocument ? <span className="xd-secondary">{item.givenDocument}</span> : null}
                         </td>
                         {view === 'unknown' ? null : (
-                          <td data-label={view === 'kit' ? 'Kit as cash' : view === 'inhouse' ? 'Over if not in-house' : view === 'doubt' ? 'Over if read right' : 'Excess'}
-                              className={`is-num ${view === 'kit' || view === 'inhouse' || view === 'doubt' ? 'xd-kit' : 'xd-excess'}`}>
+                          <td data-label={view === 'kit' ? 'Kit as cash' : view === 'inhouse' ? 'Over if not in-house' : view === 'doubt' ? 'Excess, not confirmed' : 'Excess'}
+                              className={`is-num ${view === 'kit' || view === 'inhouse' || notConfirmed(item) ? 'xd-kit' : 'xd-excess'}`}>
                             {rupees(excessOf(item), 2)}
+                            {notConfirmed(item) ? <span className="xd-flag">Not confirmed</span> : null}
                             {item.reason ? <span className="xd-secondary">{item.reason}</span> : null}
                           </td>
                         )}

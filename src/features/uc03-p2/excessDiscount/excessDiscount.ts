@@ -52,7 +52,10 @@ export const excessOf = (i: DiscountVarianceItem) => Number(
 
 /** The lists (product owner 2026-11-06): excess, accessories kit given as cash, and no master to compare with;
  *  2026-11-14: a dealer discount over only if the insurance / EW were not in-house, listed apart. */
-/** 2026-11-17: read from an NDC that does not add up (reading in doubt), listed apart, never excess. */
+/** 2026-11-17: read from an NDC that does not add up (reading in doubt), listed apart, never excess.
+ *  2026-12-02 (product owner: "put excess discount which is not confirmed with a added tag not
+ *  confirmed.. but pls show"): these lines are excess not confirmed -- shown in the Excess list
+ *  with a "Not confirmed" tag and why; the 'doubt' list is the same lines on their own. */
 export type View = 'over' | 'kit' | 'inhouse' | 'doubt' | 'unknown';
 export const VIEW_STATUS = {
   over: 'OVER_ENTITLEMENT', kit: 'KIT_AS_CASH', inhouse: 'OVER_UNLESS_INHOUSE', doubt: 'READING_IN_DOUBT',
@@ -87,9 +90,14 @@ export function inView(items: DiscountVarianceItem[], view: View): DiscountVaria
   return items.filter((i) => i.status === VIEW_STATUS[view] && i.givenFrom !== 'booking');
 }
 
-/** Only discounts given above their entitlement, from a billing document. */
+/** An excess line whose reading nothing confirms: no total of its NDC page, no second document. */
+export const notConfirmed = (i: DiscountVarianceItem) => i.status === 'READING_IN_DOUBT';
+
+/** Only discounts given above their entitlement, from a billing document: confirmed, and (2026-12-02)
+ *  not confirmed -- shown, with their tag. */
 export function excessOnly(items: DiscountVarianceItem[]): DiscountVarianceItem[] {
-  return items.filter((i) => i.status === 'OVER_ENTITLEMENT' && i.variance !== null && i.givenFrom !== 'booking');
+  return items.filter((i) => (i.status === 'OVER_ENTITLEMENT' || notConfirmed(i)) && i.variance !== null
+    && i.givenFrom !== 'booking');
 }
 
 export function applyFilters(items: DiscountVarianceItem[], f: ExcessFilters): DiscountVarianceItem[] {
@@ -141,7 +149,13 @@ export function totals(items: DiscountVarianceItem[]) {
   const excess = items.reduce((sum, i) => sum + excessOf(i), 0);
   const bookings = new Set(items.map((i) => i.journeyId)).size;
   const largest = items.reduce<DiscountVarianceItem | null>((top, i) => (!top || excessOf(i) > excessOf(top) ? i : top), null);
-  return { excess, bookings, discounts: items.length, largest };
+  const open = items.filter(notConfirmed);
+  return {
+    excess, bookings, discounts: items.length, largest,
+    /** Of them, the lines not confirmed (2026-12-02). */
+    notConfirmed: { excess: open.reduce((sum, i) => sum + excessOf(i), 0), discounts: open.length,
+      bookings: new Set(open.map((i) => i.journeyId)).size },
+  };
 }
 
 export function sortItems(items: DiscountVarianceItem[], key: SortKey, dir: 'asc' | 'desc', basis: DateBasis) {
@@ -181,14 +195,15 @@ export function quickRange(kind: 'this-month' | 'last-month' | 'last-30', today 
 /** The filtered rows as CSV, for Export. */
 export function toCsv(items: DiscountVarianceItem[], basis: DateBasis): string {
   const head = [basis === 'delivery' ? 'Delivery date' : 'Booking date', 'Journey', 'Customer', 'Dealership', 'Outlet', 'PC',
-    'Model', 'Variant', 'Deal type', 'Discount type', 'Status', 'Entitled', 'Given', 'Excess', 'Kit as cash', 'Why', 'Allowed if in-house',
+    'Model', 'Variant', 'Deal type', 'Discount type', 'Status', 'Confirmed', 'Entitled', 'Given', 'Excess', 'Kit as cash', 'Why', 'Allowed if in-house',
     'Given per'];
   const cell = (v: unknown) => {
     const text = v === null || v === undefined ? '' : String(v);
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   const rows = items.map((i) => [dateOf(i, basis), i.journeyReference, i.customer, i.dealer, i.outlet, i.pc, i.model,
-    i.variant, i.dealType, discountOf(i), i.status, i.entitled, i.invoice, i.status === 'KIT_AS_CASH' ? null : i.variance, i.kit, i.reason,
+    i.variant, i.dealType, discountOf(i), i.status, notConfirmed(i) ? 'Not confirmed' : i.status === 'OVER_ENTITLEMENT' ? 'Confirmed' : null,
+    i.entitled, i.invoice, i.status === 'KIT_AS_CASH' ? null : i.variance, i.kit, i.reason,
     i.ifInhouse, i.givenDocument].map(cell).join(','));
   return [head.join(','), ...rows].join('\n');
 }

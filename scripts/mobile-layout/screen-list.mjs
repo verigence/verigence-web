@@ -48,8 +48,9 @@ screens.push(
     act: async (page) => { await page.getByRole('button', { name: 'Decide' }).nth(3).click(); await page.waitForTimeout(300); } },
   { name: 'tl-journey-export-open', route: '/p2/reports/journey-export', role: 'TL',
     act: async (page) => { await page.getByRole('button', { name: 'Open', exact: true }).click(); await page.waitForTimeout(800); } },
-  { name: 'tl-daily-report-pc-open', route: '/p2/reports/daily', role: 'TL',
-    act: async (page) => { await page.locator('.p2dr-pc .p2dr-toggle').first().click(); await page.locator('.p2dr-pc .p2dr-toggle').last().click(); await page.waitForTimeout(300); } },
+  // 'tl-daily-report-pc-open' is gone: since 9 Nov 2026 a Team Lead opening /p2/reports/daily lands on the
+  // Project Tracker (P2DailyProcessingReportPage), so the daily report's PC rows it clicked no longer render
+  // for a TL and the step timed out on every DEV validation. 'tl-daily-report' still captures where a TL lands.
   { name: 'tl-gate-pass', route: '/p2/gate-pass', role: 'TL' },
   { name: 'pc-gate-pass-day', route: '/p2/gate-pass', role: 'PC',
     act: async (page) => {

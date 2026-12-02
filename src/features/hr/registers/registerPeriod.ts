@@ -74,6 +74,7 @@ export function codeTag(code: string): string {
   const head = code.split('/')[0];
   switch (head) {
     case 'P':
+    case 'SS':
       return 'green';
     case 'WS':
     case 'WH':

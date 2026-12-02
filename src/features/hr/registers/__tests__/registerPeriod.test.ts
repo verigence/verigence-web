@@ -38,6 +38,7 @@ describe('register periods', () => {
     expect(codeTag('P')).toBe('green');
     expect(codeTag('HD/PL')).toBe('magenta');
     expect(codeTag('SW')).toBe('purple');
+    expect(codeTag('SS')).toBe('green');
     expect(formatDays(6)).toBe('6');
     expect(formatDays(5.5)).toBe('5.5');
   });

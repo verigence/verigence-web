@@ -36,8 +36,9 @@ type Tab = 'attendance' | 'claims';
 /**
  * Attendance and reimbursement registers for a week, a month or chosen dates (product owner,
  * 2 Dec 2026). Team Leads, Project Managers and Executives see the people on their projects; HR,
- * System Admin and the CEO see everyone. The Excel download is offered only to an Executive, HR and
- * System Admin (the server decides and says so in `canDownload`).
+ * System Admin and the CEO see everyone. The Excel download is offered to HR and
+ * System Admin, and to a Project Manager or Executive for their projects (the server decides and
+ * says so in `canDownload`); a Team Lead sees the register only.
  */
 export default function HrRegistersPage() {
   const accessToken = useSessionStore((state) => state.accessToken);

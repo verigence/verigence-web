@@ -38,7 +38,7 @@ export function AttendanceView({ data, today, needle }: { data: AttendanceRegist
         <div><span>Paid leave</span><strong>{formatDays(sum('paidLeaveDays'))}</strong><small>days</small></div>
         <div className={sum('unpaidLeaveDays') ? 'is-attention' : undefined}><span>Unpaid leave</span><strong>{formatDays(sum('unpaidLeaveDays'))}</strong><small>days</small></div>
         <div className={sum('absentDays') ? 'is-attention' : undefined}><span>Absent</span><strong>{formatDays(sum('absentDays'))}</strong><small>days</small></div>
-        <div><span>Sundays/holidays worked</span><strong>{formatDays(sum('workedOnOffDays'))}</strong><small>{swapped ? `${swapped} swapped` : 'days'}</small></div>
+        <div><span>Sundays/holidays worked</span><strong>{formatDays(sum('workedOnOffDays') + sum('compOffDays'))}</strong><small>{swapped ? `${swapped} in swaps, ` : ''}{formatDays(sum('compOffDays'))} comp-off</small></div>
       </div>
 
       {data.swaps.length > 0 && (
@@ -96,7 +96,8 @@ export function AttendanceView({ data, today, needle }: { data: AttendanceRegist
                     <td className="hr-reg-num">{formatDays(p.totals.eligibleDays)}</td>
                     <td className="hr-reg-num">
                       <strong>{formatDays(p.totals.daysWorked)}</strong>
-                      {p.totals.workedOnOffDays > 0 && <small>{formatDays(p.totals.workedOnOffDays)} Sun/hol</small>}
+                      {p.totals.workedOnOffDays > 0 && <small>incl. {formatDays(p.totals.workedOnOffDays)} swap Sun</small>}
+                      {p.totals.compOffDays > 0 && <small>+{formatDays(p.totals.compOffDays)} comp-off</small>}
                     </td>
                     <td className="hr-reg-num">{formatDays(p.totals.paidLeaveDays)}</td>
                     <td className="hr-reg-num">{formatDays(p.totals.unpaidLeaveDays)}</td>
@@ -123,7 +124,8 @@ export function AttendanceView({ data, today, needle }: { data: AttendanceRegist
           </dl>
           <p>
             Eligible working days are the person's working days while employed (Sundays and their holidays left out, a half-day holiday 0.5).
-            Days worked include Sundays and holidays worked. Payroll keeps its own count.
+            A Sunday or holiday worked earns a comp-off and is not counted as an extra day; a Sunday worked in a swap counts in place of the swap day.
+            Payroll is not changed by this register.
           </p>
         </details>
       </SectionCard>

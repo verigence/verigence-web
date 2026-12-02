@@ -3,7 +3,7 @@ import { hrRawRequest, hrRequest } from './client';
 /**
  * Attendance and reimbursement registers for a week, a month or chosen dates (product owner,
  * 2 Dec 2026). Team Leads, Project Managers and Executives see their projects; HR, System Admin and
- * the CEO see everyone. Only an Executive (their projects), HR and System Admin may download:
+ * the CEO see everyone. Only a Project Manager or Executive (their projects), HR and System Admin may download:
  * `canDownload` says so, and the server refuses everyone else.
  */
 
@@ -14,7 +14,7 @@ export interface RegisterProject {
 
 export interface RegisterDay {
   date: string;
-  /** P, HD, NC, WA, PL, CO, BL, UL, LA, A, SW, WO, H, WS, WH, NI, "-", "x/y" halves, or "" (not yet). */
+  /** P, HD, NC, WA, PL, CO, BL, UL, LA, A, SW, SS, WO, H, WS, WH, NI, "-", "x/y" halves, or "" (not yet). */
   code: string;
   meaning: string;
   minutes: number;
@@ -25,7 +25,10 @@ export interface RegisterTotals {
   eligibleDays: number;
   daysWorked: number;
   workedOnWorkingDays: number;
+  /** Sundays worked in a swap: counted in place of the swap day. */
   workedOnOffDays: number;
+  /** Other Sundays/holidays worked: comp-off, never counted as an extra day. */
+  compOffDays: number;
   paidLeaveDays: number;
   unpaidLeaveDays: number;
   absentDays: number;
@@ -35,7 +38,6 @@ export interface RegisterTotals {
   attendanceDays: number;
   minutes: number;
   averageMinutes: number | null;
-  compOffApprovedOffDays: number;
 }
 
 export interface RegisterPerson {

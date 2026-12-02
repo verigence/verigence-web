@@ -693,8 +693,8 @@ export default function AppShell({ children }: PropsWithChildren) {
     // week of everyone, project by project, with hours (product owner, 6 Nov 2026).
     if (can('hr.attendance.read_all') || isLead) items.push({ to: '/hr/attendance/overview', label: 'Attendance Overview', mark: 'HO' });
     // Attendance and reimbursement registers for a week, month or chosen dates (product owner, 2 Dec 2026):
-    // Team Leads, Project Managers and Executives see their projects, HR and System Admin everyone. Only an
-    // Executive, HR and System Admin can download; the page asks the server, which decides.
+    // Team Leads, Project Managers and Executives see their projects, HR and System Admin everyone. A Project
+    // Manager, Executive, HR and System Admin can download; the page asks the server, which decides.
     if (can('hr.attendance.read_all') || can('hr.claim.review') || isLead) items.push({ to: '/hr/registers', label: 'Attendance & Reimbursement Register', mark: 'RG' });
     if (can('hr.leave.review')) items.push({ to: '/hr/leave/overview', label: 'Leave Overview', mark: 'HL' });
     // Team Lead approvals: the server allows an Executive (their projects), HR and the CEO. An Executive

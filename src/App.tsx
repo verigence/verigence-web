@@ -47,6 +47,7 @@ const HrMyProfilePage = lazy(() => import('./pages/hr/HrMyProfilePage'));
 const HrAttendancePage = lazy(() => import('./pages/hr/HrAttendancePage'));
 const HrTeamAttendancePage = lazy(() => import('./pages/hr/HrTeamAttendancePage'));
 const HrTeamOverviewPage = lazy(() => import('./pages/hr/HrTeamOverviewPage'));
+const HrRegistersPage = lazy(() => import('./pages/hr/HrRegistersPage'));
 const HrLeavePage = lazy(() => import('./pages/hr/HrLeavePage'));
 const HrMyRequestsPage = lazy(() => import('./pages/hr/HrMyRequestsPage'));
 const HrLeaveOverviewPage = lazy(() => import('./pages/hr/HrLeaveOverviewPage'));
@@ -484,6 +485,7 @@ export default function App() {
               <Route path="/hr/attendance/team" element={<PrivatePage><HrTeamAttendancePage /></PrivatePage>} />
               <Route path="/hr/attendance/daily" element={<PrivatePage><HrDailyAttendancePage /></PrivatePage>} />
               <Route path="/hr/attendance/overview" element={<PrivatePage><HrTeamOverviewPage /></PrivatePage>} />
+              <Route path="/hr/registers" element={<PrivatePage><HrRegistersPage /></PrivatePage>} />
               <Route path="/hr/assignments" element={<PrivatePage><HrAssignmentsPage /></PrivatePage>} />
               <Route path="/hr/leave" element={<PrivatePage><HrLeavePage /></PrivatePage>} />
               <Route path="/hr/requests" element={<PrivatePage><HrMyRequestsPage /></PrivatePage>} />

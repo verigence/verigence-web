@@ -1,8 +1,8 @@
 # Verigence Android DEV — Latest Validation
 
 - branch: dev
-- run_id: 46792261587
-- run_number: 1023
-- source_sha: 8a5515edd7d9f7c652ec9e13d3e380bd15aab293
-- android: success
-- workflow_url: https://github.com/verigence/verigence-web/actions/runs/46792261587
+- run_id: 46886954165
+- run_number: 1024
+- source_sha: 0225e654ab28b55a66bd79e0ee90591e470d118e
+- android: running
+- workflow_url: https://github.com/verigence/verigence-web/actions/runs/46886954165

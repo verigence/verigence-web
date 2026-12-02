@@ -77,7 +77,7 @@ export const FLAG_LABELS: Record<string, string> = {
 export const VERDICT_LABELS: Record<string, string> = {
   ENTITLEMENT_UNKNOWN: 'Entitlement not known',
   OVER_UNLESS_INHOUSE: 'Excess unless insurance was in-house',
-  READING_IN_DOUBT: 'NDC reading in doubt',
+  READING_IN_DOUBT: 'Excess, not confirmed',
   NOT_JUDGED: 'Not judged yet',
 };
 

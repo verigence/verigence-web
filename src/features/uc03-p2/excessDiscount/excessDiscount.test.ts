@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { DiscountVarianceItem } from '../../../services/audit-core/uc03DiscountVariance';
 import {
-  applyFilters, breakdown, dealTypeOf, EMPTY_FILTERS, excessOf, excessOnly, inView, modelOf, offerLine, options, readingsLine, viewFromParams, filtersFromParams, paramsFromFilters, quickRange, sortItems, toCsv, totals,
+  applyFilters, breakdown, dealTypeOf, EMPTY_FILTERS, excessOf, excessOnly, inView, notConfirmed, modelOf, offerLine, options, readingsLine, viewFromParams, filtersFromParams, paramsFromFilters, quickRange, sortItems, toCsv, totals,
 } from './excessDiscount';
 
 const row = (over: Partial<DiscountVarianceItem>): DiscountVarianceItem => ({
@@ -124,12 +124,31 @@ describe('readings and offer (2026-11-14); the NDC decides (2026-11-15)', () => 
   });
 });
 
-describe('the NDC reading in doubt list (2026-11-17)', () => {
-  it('lists a discount read from an NDC that does not add up apart, never as excess', () => {
-    const doubt = { journeyId: 'j1', journeyReference: 'UTK-SA-261027-004', customer: null, pc: null, outlet: null,
-      model: null, variant: null, discountKey: 'ADDITIONAL_DISCOUNT', discount: 'Dealer discount', status: 'READING_IN_DOUBT',
-      entitled: '0', invoice: '71000', variance: '71000', givenFrom: 'billed', reason: 'the NDC does not add up' } as const;
-    expect(inView([doubt], 'doubt')).toHaveLength(1);
-    expect(inView([doubt], 'over')).toHaveLength(0);
+describe('excess not confirmed (2026-11-17; shown with the excess 2026-12-02)', () => {
+  const doubt = { journeyId: 'j1', journeyReference: 'UTK-SA-261027-004', customer: null, pc: null, outlet: null,
+    model: null, variant: null, discountKey: 'ADDITIONAL_DISCOUNT', discount: 'Dealer discount', status: 'READING_IN_DOUBT',
+    entitled: '0', invoice: '71000', variance: '71000', givenFrom: 'billed', reason: 'the NDC does not add up' } as const;
+  const over = { ...doubt, journeyId: 'j2', journeyReference: 'UTK-RM-261030-007', status: 'OVER_ENTITLEMENT',
+    entitled: '5000', invoice: '7000', variance: '2000', reason: null } as const;
+
+  it('shows a line nothing confirms in the Excess list, and on its own list', () => {
+    // product owner 2026-12-02: "put excess discount which is not confirmed with a added tag not confirmed.. but pls show"
+    expect(inView([doubt, over] as never, 'over')).toHaveLength(2);
+    expect(inView([doubt, over] as never, 'doubt')).toEqual([doubt]);
+    expect(notConfirmed(doubt as never)).toBe(true);
+    expect(notConfirmed(over as never)).toBe(false);
+  });
+
+  it('says how much of the excess is not confirmed', () => {
+    const t = totals([doubt, over] as never);
+    expect(t.excess).toBe(73000);
+    expect(t.notConfirmed).toEqual({ excess: 71000, discounts: 1, bookings: 1 });
+  });
+
+  it('exports whether each line is confirmed', () => {
+    const [head, first, second] = toCsv([doubt, over] as never, 'booking').split('\n');
+    expect(head).toContain('Status,Confirmed,Entitled');
+    expect(first).toContain('READING_IN_DOUBT,Not confirmed,');
+    expect(second).toContain('OVER_ENTITLEMENT,Confirmed,');
   });
 });

@@ -146,6 +146,9 @@
 .xd .xd-tabs button.is-selected { background: var(--xd-layer); color: var(--xd-text); border-top-color: var(--xd-interactive); font-weight: 600; }
 .xd .xd-tabs small { font-weight: 400; color: var(--xd-text-2); font-size: .75rem; }
 .xd .xd-kit { color: #8a3800; font-weight: 600; }
+/* An excess line nothing confirms (2026-12-02): a Carbon tag beside its amount. */
+.xd .xd-flag { display: inline-flex; align-items: center; height: 20px; margin-left: 8px; padding: 0 8px; border-radius: 10px;
+  background: #fcf4d6; color: #684e00; font-size: .75rem; font-weight: 400; white-space: nowrap; vertical-align: middle; }
 .xd .xd-reason { color: var(--xd-text-2); max-width: 280px; }
 @media (max-width: 760px) { .xd .xd-tabs button { flex: 1 1 100%; min-width: 0; } }
 /* Phones (2026-11-07, Carbon small breakpoint): the figures are two tiles per row instead of one

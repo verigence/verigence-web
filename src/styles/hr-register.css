@@ -1,0 +1,74 @@
+/* Attendance and reimbursement registers (2026-12-02).
+   IBM Carbon patterns: content switchers, tiles, tags and a compact data table with a sticky first
+   column that scrolls sideways (a month is 31 day columns). Everything is scoped to .hr-reg-*, so no
+   other screen changes; the mobile rules sit under max-width media queries only. */
+
+.hr-reg-tabs { align-self: flex-start; }
+.hr-reg-tabs .hr-switcher__item { min-width: 140px; min-height: 40px; }
+
+.hr-reg-toolbar { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
+@media (min-width: 1100px) {
+  .hr-reg-toolbar { grid-template-columns: auto minmax(260px, auto) minmax(160px, 220px) minmax(160px, 1fr) auto; }
+}
+.hr-reg-toolbar .hr-switcher { min-height: 40px; }
+.hr-reg-step { align-items: center; }
+.hr-reg-period { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 200px; padding: 0 16px; background: var(--hr-cds-gray-10); border-bottom: 1px solid var(--hr-cds-gray-50); font-size: 14px; color: var(--hr-cds-gray-100); white-space: nowrap; }
+.hr-reg-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hr-reg-download { min-height: 40px; white-space: nowrap; }
+
+.hr-reg-swaps strong { display: block; margin-bottom: 4px; }
+.hr-reg-swaps ul { margin: 0; padding-left: 18px; }
+
+.hr-reg-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--hr-cds-gray-100); cursor: pointer; }
+.hr-reg-check input { width: 16px; height: 16px; accent-color: var(--hr-cds-blue-60); }
+
+/* ---- the table ---- */
+.hr-reg-scroll { overflow-x: auto; border: 1px solid var(--hr-cds-gray-20); background: #fff; }
+.hr-reg-scroll:focus-visible { outline: 2px solid var(--hr-cds-blue-60); outline-offset: -2px; }
+.hr-reg-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; color: var(--hr-cds-gray-100); }
+.hr-reg-table th, .hr-reg-table td { padding: 8px 12px; border-bottom: 1px solid var(--hr-cds-gray-20); text-align: left; vertical-align: top; background: #fff; }
+.hr-reg-table thead th { position: sticky; top: 0; z-index: 1; background: var(--hr-cds-gray-20); font-size: 12px; font-weight: 600; color: var(--hr-cds-gray-100); white-space: nowrap; }
+.hr-reg-table tbody tr:hover > * { background: #e8e8e8; }
+.hr-reg-table strong { display: block; font-weight: 600; }
+.hr-reg-table small { display: block; margin-top: 2px; font-size: 12px; color: var(--hr-cds-gray-70); font-weight: 400; }
+.hr-reg-sticky { position: sticky; left: 0; z-index: 2; min-width: 180px; max-width: 220px; box-shadow: inset -1px 0 0 var(--hr-cds-gray-20); }
+.hr-reg-table thead .hr-reg-sticky { z-index: 3; }
+.hr-reg-table tbody th.hr-reg-sticky { font-weight: 400; }
+.hr-reg-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hr-reg-num.is-attention { color: #a2191f; font-weight: 600; }
+
+.hr-reg-day { text-align: center !important; padding: 6px 2px !important; min-width: 40px; }
+.hr-reg-day span { display: block; font-size: 11px; font-weight: 400; color: var(--hr-cds-gray-70); }
+.hr-reg-day small { margin-top: 0; font-size: 12px; font-weight: 600; color: var(--hr-cds-gray-100); }
+.hr-reg-day.is-sunday { background: #d1d1d1 !important; }
+.hr-reg-day.is-today { box-shadow: inset 0 -2px 0 var(--hr-cds-blue-60); }
+.hr-reg-cell { text-align: center !important; padding: 6px 2px !important; min-width: 40px; }
+.hr-reg-cell .hr-tag { padding: 0 4px; font-size: 11px; min-height: 18px; line-height: 18px; justify-content: center; min-width: 26px; }
+.hr-reg-cell small { margin-top: 2px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--hr-cds-gray-70); }
+
+.hr-reg-table--lines td { white-space: nowrap; }
+.hr-reg-table--lines td.hr-reg-desc { white-space: normal; min-width: 220px; max-width: 360px; overflow-wrap: anywhere; }
+
+/* ---- legend ---- */
+.hr-reg-legend { margin-top: 16px; font-size: 13px; color: var(--hr-cds-gray-100); }
+.hr-reg-legend summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; gap: 8px; list-style: none; }
+.hr-reg-legend summary::-webkit-details-marker { display: none; }
+.hr-reg-legend summary::before { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 110ms; }
+.hr-reg-legend[open] summary::before { transform: rotate(45deg); }
+.hr-reg-legend summary:focus-visible { outline: 2px solid var(--hr-cds-blue-60); outline-offset: 2px; }
+.hr-reg-legend dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 24px; margin: 8px 0; }
+.hr-reg-legend dl > div { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; }
+.hr-reg-legend dt, .hr-reg-legend dd { margin: 0; }
+.hr-reg-legend p { margin: 8px 0 0; color: var(--hr-cds-gray-70); }
+
+/* ---- small screens only ---- */
+@media (max-width: 640px) {
+  .hr-reg-tabs { align-self: stretch; }
+  .hr-reg-tabs .hr-switcher__item { min-width: 0; }
+  .hr-reg-period { min-width: 0; flex: 1; padding: 0 8px; font-size: 13px; }
+  .hr-reg-step { display: flex; }
+  .hr-reg-sticky { min-width: 120px; max-width: 140px; }
+  .hr-reg-table th, .hr-reg-table td { padding: 6px 8px; }
+  .hr-reg-table small { font-size: 11px; }
+  .hr-reg-legend dl { grid-template-columns: 1fr; }
+}

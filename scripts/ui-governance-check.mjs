@@ -238,6 +238,10 @@ const projectNameViews = new Set([
   // Team attendance overview (2026-11-06): project-wise attendance for Team Leads, Project Managers,
   // Executives and HR; never offered to a PC (the HR service refuses anyone who leads no project).
   'src/pages/hr/HrTeamOverviewPage.tsx',
+  // Attendance and reimbursement registers (2026-12-02): the Project filter, for Team Leads, Project
+  // Managers, Executives, HR and System Admin; never offered to a PC (the HR service refuses anyone who
+  // leads no project).
+  'src/pages/hr/HrRegistersPage.tsx',
   // SuperAdmin System Health's Daily trend tab (2026-10-30): its Project filter. Rendered only by
   // src/pages/AdminSystemHealthPage.tsx, which is itself exempt as an Admin page.
   'src/features/admin/systemHealth/DailyTrendTab.tsx',

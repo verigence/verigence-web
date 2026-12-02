@@ -431,7 +431,7 @@ const routeLabels: Record<string, string> = {
   '/admin/users/pending': 'Pending Approvals',
   '/admin/oem-masters': 'OEM Masters', '/admin/reports': 'Reports', [PROJECT_ONBOARDING_PATH]: 'Project Onboarding', [PROJECT_ADMINISTRATION_PATH]: 'Project Administration', '/profile': 'Profile',
   '/hr/employees': 'Employees', '/hr/employees/new': 'Add Employee', '/hr/employees/import': 'Import Employees', '/hr/employees/designation-salary-import': 'Import Designation and Salary', '/hr/me': 'My Employee Profile',
-  '/p2/home': 'Home', '/p2/tracker': 'My Tracker', '/p2/bulk-upload': 'Bulk upload', '/p2/drive-uploads': 'Drive uploads', '/hr/attendance': 'Attendance', '/hr/attendance/team': 'Team Attendance', '/hr/attendance/daily': 'Daily Attendance', '/hr/attendance/overview': 'Attendance Overview', '/hr/assignments': 'Project Assignments', '/hr/leave': 'Leave', '/hr/requests': 'My Requests', '/hr/leave/overview': 'Leave Overview', '/hr/oversight': 'Team Lead Approvals',
+  '/p2/home': 'Home', '/p2/tracker': 'My Tracker', '/p2/bulk-upload': 'Bulk upload', '/p2/drive-uploads': 'Drive uploads', '/hr/attendance': 'Attendance', '/hr/attendance/team': 'Team Attendance', '/hr/attendance/daily': 'Daily Attendance', '/hr/attendance/overview': 'Attendance Overview', '/hr/registers': 'Attendance & Reimbursement Register', '/hr/assignments': 'Project Assignments', '/hr/leave': 'Leave', '/hr/requests': 'My Requests', '/hr/leave/overview': 'Leave Overview', '/hr/oversight': 'Team Lead Approvals',
   '/hr/claims': 'Reimbursements', '/hr/claims/new': 'New Claim', '/hr/claims/all': 'All Claims', '/hr/approvals': 'Approvals',
   '/hr/payslips': 'Payslips', '/hr/salary': 'My Salary', '/hr/messages': 'Employee Messages', '/hr/payroll': 'Payroll', '/hr/payroll/salaries': 'Salaries', '/hr/payroll/settings': 'Payroll Settings', '/hr/settings': 'HR Settings',
 };
@@ -692,6 +692,10 @@ export default function AppShell({ children }: PropsWithChildren) {
     // Team Leads, Project Managers and Executives (their projects), HR and the CEO (all): the day or the
     // week of everyone, project by project, with hours (product owner, 6 Nov 2026).
     if (can('hr.attendance.read_all') || isLead) items.push({ to: '/hr/attendance/overview', label: 'Attendance Overview', mark: 'HO' });
+    // Attendance and reimbursement registers for a week, month or chosen dates (product owner, 2 Dec 2026):
+    // Team Leads, Project Managers and Executives see their projects, HR and System Admin everyone. A Project
+    // Manager, Executive, HR and System Admin can download; the page asks the server, which decides.
+    if (can('hr.attendance.read_all') || can('hr.claim.review') || isLead) items.push({ to: '/hr/registers', label: 'Attendance & Reimbursement Register', mark: 'RG' });
     if (can('hr.leave.review')) items.push({ to: '/hr/leave/overview', label: 'Leave Overview', mark: 'HL' });
     // Team Lead approvals: the server allows an Executive (their projects), HR and the CEO. An Executive
     // is known here from their Project assignments; HR and the CEO hold hr.attendance.read_all.

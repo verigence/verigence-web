@@ -446,6 +446,12 @@ export type P2DocumentReview = {
   confirmationStatus: string | null;
   contentAvailable: boolean;
   diReadError: string | null;
+  /** False for a copy the Journey no longer uses (replaced, removed, another booking): read-only. */
+  copyInUse?: boolean;
+  notInUseReason?: 'REPLACED' | 'REMOVED' | 'OTHER_BOOKING' | null;
+  notInUseDetail?: string | null;
+  /** The copy in use in its place, when there is exactly one. */
+  currentDocumentId?: string | null;
   fields: P2DocumentReviewField[];
   correctionHistory: Array<{
     fieldKey: string;

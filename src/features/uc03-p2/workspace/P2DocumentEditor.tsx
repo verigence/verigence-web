@@ -100,6 +100,12 @@ export function replacedCopyOf(error: unknown): string | undefined {
   return typeof current === 'string' && current ? current : undefined;
 }
 
+/** Audit Core refused a confirmation or correction because the copy is no
+ * longer used by the Journey (VAC-CONFLICT-030, 2026-12-06). */
+export function copyNotInUse(error: unknown): boolean {
+  return error instanceof AuditCoreHttpError && error.status === 409 && error.errorCode === 'VAC-CONFLICT-030';
+}
+
 export default function P2DocumentEditor({
   tenantId,
   journeyId,
@@ -169,6 +175,10 @@ export default function P2DocumentEditor({
 
   const template = useMemo(() => templateFor(templates, review.data?.documentTypeKey), [templates, review.data]);
   const fields = useMemo(() => buildFieldViews(review.data?.fields ?? [], template), [review.data, template]);
+  // A copy replaced by a newer reading, removed, or belonging to another booking opens
+  // read-only: its values are not the booking's, so nothing on it is confirmed or corrected.
+  const notInUse = review.data?.copyInUse === false;
+  const currentCopyId = review.data?.currentDocumentId || undefined;
   const pending = fields.filter((field) => field.needsReview);
   const shown = filter === 'REVIEW' && pending.length ? pending : fields;
   const isPdf = (content.data?.contentType || '').includes('pdf')
@@ -224,7 +234,10 @@ export default function P2DocumentEditor({
       goToNextPending(field.id);
       invalidate();
     },
-    onError: (cause) => setNotice({ tone: 'error', text: cause instanceof Error ? cause.message : 'Could not confirm.' }),
+    onError: (cause) => {
+      if (copyNotInUse(cause)) invalidate();
+      setNotice({ tone: 'error', text: cause instanceof Error ? cause.message : 'Could not confirm.' });
+    },
   });
 
   const correct = useMutation({
@@ -247,7 +260,13 @@ export default function P2DocumentEditor({
       goToNextPending(field.id);
       invalidate();
     },
-    onError: (cause) => setNotice({ tone: 'error', text: cause instanceof Error ? cause.message : 'Could not save.' }),
+    onError: (cause) => {
+      if (copyNotInUse(cause)) {
+        setEditingId(undefined);
+        invalidate();
+      }
+      setNotice({ tone: 'error', text: cause instanceof Error ? cause.message : 'Could not save.' });
+    },
   });
 
   // One line of a table field (2026-11-09). Errors go back to the table,
@@ -289,8 +308,10 @@ export default function P2DocumentEditor({
             onClick={() => setMenuOpen((open) => !open)}>More</button>
           {menuOpen ? (
             <div className="p2w-menu" role="menu">
-              <button type="button" role="menuitem" disabled={replaceDisabled}
-                onClick={() => { setMenuOpen(false); onReplace(documentId); }}>Replace with a new scan</button>
+              {notInUse ? null : (
+                <button type="button" role="menuitem" disabled={replaceDisabled}
+                  onClick={() => { setMenuOpen(false); onReplace(documentId); }}>Replace with a new scan</button>
+              )}
               <button type="button" role="menuitem" className="is-danger" onClick={() => { setMenuOpen(false); onRemove(documentId); }}>Remove from Journey…</button>
             </div>
           ) : null}
@@ -301,6 +322,17 @@ export default function P2DocumentEditor({
       {review.isError && !(replacedBy && onReplaced) ? <div className="p2w-alert p2w-alert--error">This document could not be loaded. {review.error instanceof Error ? review.error.message : ''}</div> : null}
       {document?.diReadError ? <div className="p2w-alert">Field locations are temporarily unavailable; values can still be reviewed.</div> : null}
       {notice ? <div className={`p2w-alert p2w-alert--${notice.tone}`} role="status">{notice.text}</div> : null}
+      {notInUse ? (
+        <div className="p2w-alert" role="status">
+          {review.data?.notInUseDetail || 'This copy is not used for this booking.'}
+          {currentCopyId && onReplaced ? (
+            <>
+              {' '}
+              <button type="button" className="p2w-link" onClick={() => onReplaced(currentCopyId)}>Open the current copy</button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="p2w-editor__body">
         <div className="p2w-editor__preview">
@@ -367,11 +399,11 @@ export default function P2DocumentEditor({
                       rows={lines}
                       extractedRows={field.extractedRows ?? []}
                       fallbackColumns={emptyTableColumns(document?.documentTypeKey)}
-                      readOnly={Boolean(field.pendingCorrection)}
+                      readOnly={Boolean(field.pendingCorrection) || notInUse}
                       submit={(change) => changeLine(field, change)}
                     />
                   ) : null}
-                  {editing && !lines ? (
+                  {editing && !lines && !notInUse ? (
                     <form className="p2w-field__edit" onSubmit={(event) => {
                       event.preventDefault();
                       if (!draft.trim()) return;
@@ -395,7 +427,7 @@ export default function P2DocumentEditor({
                         </button>
                       </div>
                     </form>
-                  ) : field.pendingCorrection ? null : (
+                  ) : field.pendingCorrection || notInUse ? null : (
                     <div className="p2w-field__actions">
                       {field.needsReview ? (
                         <button type="button" className="p2w-button p2w-button--confirm" disabled={confirm.isPending}

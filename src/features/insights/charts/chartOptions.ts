@@ -247,3 +247,87 @@ export function heatmapOption(input: HeatmapInput) {
     }],
   };
 }
+
+export interface LineSeries { name: string; data: (number | null)[]; color?: string; dashed?: boolean }
+
+/** Lines over months: a trend, and what it is measured against. A gap is a month with no figure. */
+export function lineOption(input: { categories: string[]; series: LineSeries[]; format?: Formatter; zero?: boolean; labels?: boolean }) {
+  const format = input.format ?? plain;
+  return {
+    textStyle: { fontFamily: FONT },
+    grid: { left: 8, right: 24, top: 36, bottom: 8, containLabel: true },
+    legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 4, textStyle: { color: '#525252', fontFamily: FONT, fontSize: 12 } },
+    tooltip: { ...tooltip, trigger: 'axis', valueFormatter: (v: unknown) => (typeof v === 'number' ? format(v) : '—') },
+    xAxis: { type: 'category', data: input.categories, boundaryGap: true, axisTick: { show: false }, axisLine: { lineStyle: { color: '#8d8d8d' } },
+      axisLabel: { ...axisText, color: '#161616', hideOverlap: true } },
+    yAxis: { type: 'value', scale: !input.zero, axisLabel: { ...axisText, formatter: (v: number) => format(v) }, splitLine: { lineStyle: { color: '#e0e0e0' } } },
+    series: input.series.map((series, index) => ({
+      name: series.name, type: 'line', connectNulls: false, symbol: 'circle', symbolSize: 7, data: series.data,
+      itemStyle: { color: series.color ?? SERIES[index % SERIES.length] },
+      lineStyle: { width: series.dashed ? 1.5 : 2.5, type: series.dashed ? 'dashed' : 'solid', color: series.color ?? SERIES[index % SERIES.length] },
+      label: input.labels && index === 0
+        ? { show: true, position: 'top', color: '#161616', fontFamily: FONT, fontSize: 11,
+          formatter: (params: { value: number | null }) => (params.value == null ? '' : format(params.value)) }
+        : undefined,
+      markLine: input.zero && index === 0
+        ? { silent: true, symbol: 'none', lineStyle: { color: '#161616', width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] }
+        : undefined,
+    })),
+  };
+}
+
+export interface ScoreCell {
+  /** Where the figure stands among the rows, 0 (weakest) to 100 (strongest); null draws the cell plain. */
+  standing: number | null;
+  text: string;
+}
+
+/** A scorecard: one row a person, one column a measure. The cell prints the figure and is shaded
+ *  by where it stands among the rows, weakest (orange) to strongest (blue), so a strong and a
+ *  weak column can be told apart without reading every number. */
+export function scorecardOption(input: { columns: string[]; rows: string[]; cells: ScoreCell[][]; detail?: string[] }) {
+  const data = input.cells.flatMap((row, y) => row.map((cell, x) => ({
+    value: [x, y, cell.standing ?? -1], text: cell.text,
+    itemStyle: cell.standing == null ? { color: '#f4f4f4' } : undefined,
+  })));
+  return {
+    textStyle: { fontFamily: FONT },
+    grid: { left: 8, right: 16, top: 8, bottom: 44, containLabel: true },
+    tooltip: {
+      ...tooltip,
+      formatter: (params: { data: { value: [number, number, number]; text: string } }) => {
+        const [x, y, standing] = params.data.value;
+        const place = standing < 0 ? 'Not measured' : `Stands ahead of ${Math.round(standing)}% of the consultants listed`;
+        return `<strong>${input.rows[y]}</strong>${input.detail?.[y] ? `<br/>${input.detail[y]}` : ''}<br/>${input.columns[x]}: ${params.data.text}<br/>${place}`;
+      },
+    },
+    xAxis: { type: 'category', data: input.columns, position: 'top', axisTick: { show: false }, axisLine: { show: false }, splitArea: { show: false },
+      axisLabel: { color: '#161616', fontFamily: FONT, fontSize: 11, interval: 0, width: 96, overflow: 'break', lineHeight: 14 } },
+    yAxis: { type: 'category', data: input.rows, inverse: true, axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { color: '#161616', fontFamily: FONT, fontSize: 12, width: 180, overflow: 'truncate' } },
+    visualMap: {
+      min: 0, max: 100, dimension: 2, calculable: false, orient: 'horizontal', left: 0, bottom: 0, itemHeight: 110, itemWidth: 12,
+      text: ['Strongest', 'Weakest'], textStyle: { color: '#525252', fontFamily: FONT, fontSize: 11 },
+      inRange: { color: ['#ff832b', '#ffd9be', '#f4f4f4', '#bae6ff', '#4589ff'] }, outOfRange: { color: '#f4f4f4' },
+    },
+    series: [{
+      type: 'heatmap', data,
+      itemStyle: { borderColor: '#ffffff', borderWidth: 2 },
+      label: { show: true, fontFamily: FONT, fontSize: 11, color: '#161616', formatter: (params: { data: { text: string } }) => params.data.text },
+      emphasis: { itemStyle: { borderColor: '#161616', borderWidth: 1.5 } },
+    }],
+  };
+}
+
+/** Where each value stands among the others, 0 to 100 (the share of the others it is ahead of, ties
+ *  split). `lowerIsBetter` turns it round: a low discount stands high. A lone value stands at 50. */
+export function standings(values: (number | null | undefined)[], lowerIsBetter = false): (number | null)[] {
+  const known = values.filter((value): value is number => value != null);
+  return values.map((value) => {
+    if (value == null) return null;
+    if (known.length < 2) return 50;
+    const below = known.filter((other) => (lowerIsBetter ? other > value : other < value)).length;
+    const level = known.filter((other) => other === value).length - 1;
+    return Math.round(((below + level / 2) / (known.length - 1)) * 100);
+  });
+}

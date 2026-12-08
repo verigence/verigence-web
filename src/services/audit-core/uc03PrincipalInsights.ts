@@ -221,6 +221,9 @@ export interface ConsultantRow {
   excessDeals: number;
   statementDeals: number;
   products: Record<string, number | null>;
+  /** Rupees per delivery with a statement: accessories billed, and everything charged with the car. */
+  accessoriesPerDelivery: number | null;
+  chargedPerDelivery: number | null;
   outscope: number;
 }
 export interface ConsultantsInsight extends PrincipalEnvelope {
@@ -229,7 +232,7 @@ export interface ConsultantsInsight extends PrincipalEnvelope {
     listedFrom: number; consultantsListed: number; consultantsWithFew: number; deliveriesWithFew: number;
   };
   products: ProductInfo[];
-  network: ScopeBlock & { statementDeals: number; products: Record<string, number | null> };
+  network: ScopeBlock & { statementDeals: number; products: Record<string, number | null>; accessoriesPerDelivery: number | null; chargedPerDelivery: number | null };
   consultants: ConsultantRow[];
 }
 
@@ -354,7 +357,61 @@ export interface MarketInsight extends PrincipalEnvelope {
       dealerships: Series; dealershipsSharePercent: Series;
     }[];
   } | null;
+  /** The state market against the year before, the maker inside it, each dealership inside the maker. */
+  growth: GrowthBlock | null;
+  /** District by district: the maker's share, and the dealerships' deliveries against its registrations. */
+  territory: TerritoryBlock | null;
   sources: { month: string; segment: string; title: string; url: string }[];
+}
+
+export interface GrowthCompare {
+  market: number; marketLastYear: number; marketYoyPercent: number | null;
+  home: number; homeLastYear: number; homeYoyPercent: number | null;
+  sharePercent: number | null; shareLastYearPercent: number | null; sharePoints: number | null;
+}
+export interface GrowthSegment {
+  segment: string; label: string; totalLabel: string;
+  market: Series; marketLastYear: Series; marketYoyPercent: Series;
+  home: Series; homeLastYear: Series; homeYoyPercent: Series;
+  sharePercent: Series; shareLastYearPercent: Series; sharePoints: Series;
+  ytd: GrowthCompare;
+  recent: GrowthCompare & { months: string[] };
+  makers: { maker: string; home: boolean; units: number; lastYear: number; yoyPercent: number | null; sharePercent: number | null; sharePoints: number | null }[];
+  electric: { units: number; lastYear: number; yoyPercent: number | null } | null;
+}
+export interface GrowthChange {
+  from: string; to: string; units: [number, number]; dealerPercent: number; homePercent: number | null; marketPercent: number | null;
+  /** The three parts of the dealership's change, in points of it: they add up to dealerPercent. */
+  marketEffect: number; homeShareEffect: number; ownShareEffect: number;
+}
+export interface GrowthDealer {
+  dealer: string; months: string[]; units: number[]; segments: { segment: string; units: number[] }[];
+  /** The two records the month is counted from: deliveries in Verigence and the DMS delivery register. */
+  verigence: number[]; register: (number | null)[]; fromRegister: boolean[];
+  /** A month fit to compare: covered whole by the register, and not the month to date. */
+  measured: boolean[];
+  homeUnits: (number | null)[]; sharePercent: (number | null)[];
+  changes: GrowthChange[];
+  monthToDate: { month: string; throughDay: number; units: number; previousMonth: string | null; previousSameDays: number | null } | null;
+}
+export interface GrowthBlock {
+  year: string; lastYear: string; months: string[]; through: string; monthToDate: string;
+  segments: GrowthSegment[]; dealers: GrowthDealer[]; all: GrowthDealer | null;
+}
+export interface TerritorySide {
+  market: number; home: number; sharePercent: number | null; homeLastYear: number | null; homeYoyPercent: number | null;
+  marketYoyPercent: number | null; shareLastYearPercent: number | null; sharePoints: number | null; monthMarket: number; monthHome: number;
+}
+export interface TerritoryRow {
+  district: string; offices: string[]; pv: TerritorySide; cv: TerritorySide; deliveries: number;
+  dealers: { dealer: string; deliveries: number; pv: number; cv: number }[];
+  monthHome: number; shareOfHomePercent: number | null;
+}
+export interface TerritoryBlock {
+  year: string; month: string; months: string[]; homeMaker: string;
+  state: { pv: TerritorySide; cv: TerritorySide };
+  coverage: { deliveries: number; withDistrict: number };
+  districts: TerritoryRow[];
 }
 
 export interface PrincipalByReport {

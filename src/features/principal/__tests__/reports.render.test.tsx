@@ -86,10 +86,11 @@ const consultants: ConsultantsInsight = {
   basis: { deliveries: 1563, named: 1433, notNamed: 130, fromDms: 602, fromForm: 757, formAsDms: 74, listedFrom: 5,
     consultantsListed: 1, consultantsWithFew: 348, deliveriesWithFew: 582 },
   products: products.products,
-  network: { ...side({ deliveries: 1531, perCar: 22213, givenPercent: 1.69 }), statementDeals: 1531, products: { finance: 88.8, insurance: 67.2, rsa: 28.2 } },
+  network: { ...side({ deliveries: 1531, perCar: 22213, givenPercent: 1.69 }), statementDeals: 1531, products: { finance: 88.8, insurance: 67.2, rsa: 28.2 },
+    accessoriesPerDelivery: 16973, chargedPerDelivery: 61240 },
   consultants: [{ key: 'a|ASHA ROUT', consultant: 'Asha Rout', dealer: 'Dealer A', outlet: 'Dealer A - Town', deliveries: 24, topModel: 'SUV',
     billedDeliveries: 24, given: 720000, perCar: 30000, givenPercent: 2.9, index: 1.42, aboveExpected: 213000, excess: 67900, excessDeals: 6,
-    statementDeals: 24, products: { finance: 91.7, insurance: 58.3, rsa: 25 }, outscope: 3 }],
+    statementDeals: 24, products: { finance: 91.7, insurance: 58.3, rsa: 25 }, accessoriesPerDelivery: 21450, chargedPerDelivery: 58300, outscope: 3 }],
 };
 
 const stockBlock = (over: Partial<StockBlock> = {}): StockBlock => ({
@@ -128,6 +129,47 @@ const market: MarketInsight = {
       makers: [{ maker: 'Maruti Suzuki', units: [4545, 2622] }, { maker: 'Mahindra & Mahindra', units: [1515, 997] }],
       home: [1515, 997], homeSharePercent: [13.7, 13.5], homeChangePercent: [null, -34.2],
       dealers: [{ dealer: 'Dealer A', units: [179, 204], sharePercent: [11.8, 20.5] }], dealerships: [392, 522], dealershipsSharePercent: [25.9, 52.4] }] },
+  growth: {
+    year: '2026', lastYear: '2025', months: ['2026-10', '2026-11'], through: '2026-11', monthToDate: '2026-12',
+    segments: [{
+      segment: 'PV', label: 'Cars and SUVs', totalLabel: 'The car makers listed',
+      market: [11188, 8232], marketLastYear: [11429, 7405], marketYoyPercent: [-2.1, 11.2],
+      home: [1515, 1071], homeLastYear: [1532, 1167], homeYoyPercent: [-1.1, -8.2],
+      sharePercent: [13.5, 13.0], shareLastYearPercent: [13.4, 15.8], sharePoints: [0.1, -2.8],
+      ytd: { market: 86889, marketLastYear: 73277, marketYoyPercent: 18.6, home: 12377, homeLastYear: 10114, homeYoyPercent: 22.4,
+        sharePercent: 14.2, shareLastYearPercent: 13.8, sharePoints: 0.4 },
+      recent: { months: ['2026-09', '2026-10', '2026-11'], market: 27483, marketLastYear: 25161, marketYoyPercent: 9.2, home: 3732, homeLastYear: 3743,
+        homeYoyPercent: -0.3, sharePercent: 13.6, shareLastYearPercent: 14.9, sharePoints: -1.3 },
+      makers: [{ maker: 'Tata Motors', home: false, units: 14444, lastYear: 10945, yoyPercent: 32.0, sharePercent: 16.6, sharePoints: 1.7 },
+        { maker: 'Mahindra & Mahindra', home: true, units: 12377, lastYear: 10114, yoyPercent: 22.4, sharePercent: 14.2, sharePoints: 0.4 }],
+      electric: { units: 1317, lastYear: 552, yoyPercent: 138.6 },
+    }],
+    dealers: [{
+      dealer: 'Dealer A', months: ['2026-10', '2026-11', '2026-12'], units: [558, 497, 121], segments: [{ segment: 'PV', units: [330, 298, 70] }],
+      verigence: [349, 497, 102], register: [558, 495, 121], fromRegister: [true, false, true], measured: [true, true, false],
+      homeUnits: [2665, 1988, 467], sharePercent: [20.9, 25.0, null],
+      changes: [{ from: '2026-10', to: '2026-11', units: [558, 497], dealerPercent: -10.9, homePercent: -25.4, marketPercent: -24.9,
+        marketEffect: -27.1, homeShareEffect: -0.7, ownShareEffect: 16.9 }],
+      monthToDate: { month: '2026-12', throughDay: 7, units: 121, previousMonth: '2026-11', previousSameDays: 174 },
+    }],
+    all: null,
+  },
+  territory: {
+    year: '2026', month: '2026-11', months: ['2026-10', '2026-11'], homeMaker: 'Mahindra & Mahindra',
+    state: { pv: { market: 86889, home: 12377, sharePercent: 14.2, homeLastYear: 10114, homeYoyPercent: 22.4, marketYoyPercent: 18.6,
+      shareLastYearPercent: 13.8, sharePoints: 0.4, monthMarket: 8232, monthHome: 1071 },
+    cv: { market: 21185, home: 9185, sharePercent: 43.4, homeLastYear: 7955, homeYoyPercent: 15.5, marketYoyPercent: 14.4,
+      shareLastYearPercent: 43.0, sharePoints: 0.4, monthMarket: 2010, monthHome: 917 } },
+    coverage: { deliveries: 1090, withDistrict: 1010 },
+    districts: [{
+      district: 'Cuttack', offices: ['Kataka'],
+      pv: { market: 11106, home: 1494, sharePercent: 13.5, homeLastYear: 1546, homeYoyPercent: -3.4, marketYoyPercent: 5.3,
+        shareLastYearPercent: 14.7, sharePoints: -1.2, monthMarket: 911, monthHome: 130 },
+      cv: { market: 2039, home: 696, sharePercent: 34.1, homeLastYear: 772, homeYoyPercent: -9.8, marketYoyPercent: 2.5,
+        shareLastYearPercent: 36.4, sharePoints: -2.3, monthMarket: 168, monthHome: 67 },
+      deliveries: 141, dealers: [{ dealer: 'Dealer A', deliveries: 141, pv: 90, cv: 51 }], monthHome: 197, shareOfHomePercent: 71.6,
+    }],
+  },
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
 };
 
@@ -229,6 +271,9 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('Asha Rout');
     expect(text).toContain('1.42');
     expect(text).toContain('348 more names have fewer than 5 deliveries each');
+    expect(text).toContain('Who delivers the most');
+    expect(text).toContain('Scorecard');
+    expect(text).toContain('₹58,300');                  // charged with the car per delivery, in the table
   });
 
   it('stock age: who sells older stock, and the oldest vehicles', () => {
@@ -289,5 +334,27 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('1,515');
     expect(text).toContain('25.9%');
     expect(text).toContain('179 · 11.8%');
+  });
+
+  it('market: growth on last year, the dealership inside the maker, and the districts', () => {
+    const text = words(render(<MarketReport data={market} />));
+    expect(text).toContain('Odisha car market, Oct to Nov 2026');
+    expect(text).toContain('+18.6%');                              // the state market, year to date
+    expect(text).toContain('share 14.2%, +0.4 pt on last year');   // the maker inside it
+    expect(text).toContain('who gained share and who lost it');
+    expect(text).toContain('DMS delivery register');               // the fuller record is explained
+    expect(text).toContain('558 to 497');
+    expect(text).toContain('+16.9 pt');                            // from its own share of the maker
+    expect(text).toContain('Dealer A 121 on Dec 1 to 7, against 174 on the same days of Nov 2026');
+    expect(text).toContain('District by district');
+    expect(text).toContain('71.6%');
+    expect(text).toContain('1,010 of 1,090 deliveries');
+  });
+
+  it('market: without the state file the growth and district sections are left out', () => {
+    const text = words(render(<MarketReport data={{ ...market, growth: null, territory: null }} />));
+    expect(text).not.toContain('District by district');
+    expect(text).not.toContain('who gained share');
+    expect(text).toContain('Mahindra & Mahindra PV retail, all India');
   });
 });

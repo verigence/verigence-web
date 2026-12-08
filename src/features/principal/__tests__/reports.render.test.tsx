@@ -4,7 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { principalReportFromParam, PRINCIPAL_REPORT_INFO } from '../principalCatalog';
+import AccessoriesReport from '../reports/AccessoriesReport';
+import BuyersReport from '../reports/BuyersReport';
 import ConsultantsReport from '../reports/ConsultantsReport';
+import InsuranceReport from '../reports/InsuranceReport';
 import DeliveriesReport from '../reports/DeliveriesReport';
 import MarketReport from '../reports/MarketReport';
 import OutreachReport from '../reports/OutreachReport';
@@ -13,6 +16,7 @@ import ScopeDiscountReport from '../reports/ScopeDiscountReport';
 import StockReport from '../reports/StockReport';
 import { PRINCIPAL_REPORTS } from '../../../services/audit-core/uc03PrincipalInsights';
 import type {
+  AccessoriesBlock, AccessoriesInsight, BuyerProfile, BuyersInsight, DeliveredInsuranceInsight, InsuranceBlock,
   ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, OutreachInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
   ScopeDiscountInsight, StockBlock, StockInsight,
 } from '../../../services/audit-core/uc03PrincipalInsights';
@@ -137,6 +141,54 @@ const outreach: OutreachInsight = {
   kycMap: { cells: [], localities: {}, offMap: 0, placed: 1480, noFile: 651, noPin: 120 },
 };
 
+const noCuts = { dealers: [], models: [], categories: [], customerTypes: [], priceBands: [], months: [], districts: [], consultants: [] };
+const insured = (over: Partial<InsuranceBlock> = {}): InsuranceBlock => ({
+  deals: 1944, inhouse: 1302, inhousePercent: 67, outside: 642, noPolicy: 31, inhousePremium: 62_000_000, typicalInhousePremium: 40555,
+  typicalOutsidePremium: 28072, inhouseRate: 3.76, outsideRate: 2.59, lostPremium: 33_087_217, expectedPercent: 67, gapPolicies: 0, ...over,
+});
+const insurance: DeliveredInsuranceInsight = {
+  ...envelope('insurance'), ...noCuts,
+  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8, coversReadInhouse: 1250, coversReadOutside: 407 },
+  network: insured(),
+  outlets: [{ key: 'o', label: 'Dealer A - Commercial', parent: 'Dealer A', thin: false, ...insured({ deals: 98, inhouse: 34, inhousePercent: 34.7, expectedPercent: 56, gapPolicies: -21, outside: 64, lostPremium: 1_900_000 }) }],
+  channels: [], insurers: [{ insurer: 'Oriental Insurance', inhouse: 15, outside: 137, premium: 4_000_000 }],
+  covers: [{ cover: 'Engine protect', inhousePercent: 47.8, outsidePercent: 32.7 }],
+  statementCheck: { compared: 1257, equal: 1111, statementHigher: 102, statementHigherAmount: 412_000, typicalHigher: 3335, statementLower: 44 },
+};
+
+const fitted = (over: Partial<AccessoriesBlock> = {}): AccessoriesBlock => ({
+  deals: 1944, takers: 1455, attachPercent: 74.8, none: 489, amount: 32_600_000, perDelivery: 16770, typicalOfTakers: 12100, percentOfPrice: 0.86,
+  expectedPerDelivery: 16770, gap: 0, coveredByDiscount: 720, coveredByDiscountPercent: 49.5, ...over,
+});
+const accessories: AccessoriesInsight = {
+  ...envelope('accessories'), ...noCuts,
+  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8 },
+  network: fitted(),
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, ...fitted({ deals: 157, perDelivery: 11062, expectedPerDelivery: 17400, gap: -995_000 }) }],
+  valueBands: [{ band: 'None', deals: 489 }, { band: '₹5,000–15,000', deals: 591 }],
+  discount: { withAccessories: { deals: 1455, perCar: 23814 }, withoutAccessories: { deals: 489, perCar: 15327 }, kitDiscountDeals: 152, kitDiscount: 780_000 },
+  invoices: { takers: 1455, withInvoice: 1302, chargedNoInvoice: 153, invoiceNoCharge: 150, compared: 1297, agree: 1087, statementHigher: 101, invoiceHigher: 111 },
+  items: { journeysWithInvoice: 1460, lines: 7300, units: 7600, value: 30_000_000, itemsSeen: 825, topModels: ['SUV'],
+    items: [{ label: 'RAIN VISOR SET', lines: 329, units: 329, value: 434_656, journeys: 329, dealers: { 'Dealer A': 329 }, models: { SUV: 200 } }] },
+};
+
+const buyer = (over: Partial<BuyerProfile> = {}): BuyerProfile => ({
+  deliveries: 1392, sharePercent: 100, typicalAge: 37, passengerPercent: 62, commercialPercent: 34, electricPercent: 7, typicalExShowroom: 1_085_000,
+  statementDeals: 1350, financedPercent: 90.5, inhouseInsurancePercent: 69.9, accessoriesPerDelivery: 17188, extendedWarrantyPercent: 12.5,
+  discountPerCar: 21500, topModels: [{ model: 'Pick-up', deliveries: 463 }], ...over,
+});
+const bands = { '18–25': 16, '26–35': 93, '36–45': 77, '46–55': 30, '56 and above': 34 };
+const buyers: BuyersInsight = {
+  ...envelope('buyers'),
+  basis: { deliveries: 1993, individuals: 1438, notIndividuals: 555, withAge: 1392, withoutAge: 46, withGender: 1300, thinBelow: 10 },
+  ageGroups: Object.keys(bands), network: buyer(),
+  groups: Object.entries(bands).map(([group, deliveries]) => ({ group, ...buyer({ deliveries, sharePercent: Math.round((deliveries / 250) * 100), accessoriesPerDelivery: group === '56 and above' ? 27341 : 15000 }) })),
+  models: [{ key: 'SUV', label: 'SUV', parent: 'PV', thin: false, deliveries: 250, typicalAge: 38, bands, under36Percent: 43.6, over45Percent: 25.6, femalePercent: 21 }],
+  categories: [], dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deliveries: 250, typicalAge: 38, bands, under36Percent: 43.6, over45Percent: 25.6, femalePercent: 21 }],
+  outlets: [],
+  genders: [{ gender: 'Men', ...buyer({ deliveries: 1040 }) }, { gender: 'Women', ...buyer({ deliveries: 260, typicalAge: 35 }) }],
+};
+
 describe('the Dealer principal reports render what the server sent', () => {
   it('every report has a tab, and an unknown one opens Deliveries', () => {
     expect(PRINCIPAL_REPORTS.every((key) => PRINCIPAL_REPORT_INFO[key].label)).toBe(true);
@@ -185,6 +237,34 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('₹36,939');
     expect(text).toContain('DLA-TW-261101-004');
     expect(text).toContain('507 days');
+  });
+
+  it('insurance: what goes outside, what it costs, and the outlet against its model mix', () => {
+    const text = words(render(<InsuranceReport data={insurance} />));
+    expect(text).toContain('Premium not written in-house');
+    expect(text).toContain('₹3.31 crore');
+    expect(text).toContain('3.76% / 2.59%');
+    expect(text).toContain('outside is 31% cheaper');
+    expect(text).toContain('−21');                      // the outlet's gap, in policies
+    expect(text).toContain('on 102 it is higher');
+  });
+
+  it('accessories: rupees per delivery against the same models, and the invoice check', () => {
+    const text = words(render(<AccessoriesReport data={accessories} />));
+    expect(text).toContain('₹16,770');
+    expect(text).toContain('Covered by discount');
+    expect(text).toContain('−₹9.95 lakh');               // the outlet below what its models bring
+    expect(text).toContain('153 statements charge accessories with no accessory invoice on file');
+    expect(text).toContain('RAIN VISOR SET');
+  });
+
+  it('buyers: age groups by model and what each takes', () => {
+    const text = words(render(<BuyersReport data={buyers} />));
+    expect(text).toContain('Age groups by model');
+    expect(text).toContain('37 yrs');
+    expect(text).toContain('56 and above');
+    expect(text).toContain('₹27,341');
+    expect(text).toContain('555 Corporate / Company');
   });
 
   it('customer outreach: the map can place the bookings by the DMS PIN or the KYC PIN', () => {

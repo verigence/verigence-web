@@ -26,6 +26,7 @@ export default function StockReport({ data }: { data: StockInsight }) {
   const dealers = [...data.dealers].sort((a, b) => (b.oldPercent ?? 0) - (a.oldPercent ?? 0));
   const outlets = topBy(data.outlets, (row) => row.old, 16);
   const models = topBy(data.models, (row) => row.old, 14);
+  const byVolume = topBy(data.models, (row) => row.measured, 16);
   const mostOld = Math.max(...rows.map((row) => row.old), 1);
 
   const columns: Column<StockRow>[] = [
@@ -113,6 +114,16 @@ export default function StockReport({ data }: { data: StockInsight }) {
                  }) : null} />
         </Section>
       </div>
+
+      <Section title="Models by vehicle age group" description="Each model's deliveries by the vehicle's age at sale, as a share of that model's deliveries.">
+        <Chart label="Share of each model's deliveries by vehicle age band" height={barsHeight(byVolume.length, true)} empty="No vehicle age could be read in this period."
+               option={byVolume.length ? barOption({
+                 horizontal: true, percent: true, categories: byVolume.map((row) => `${row.label} (${count(row.measured)})`),
+                 series: data.bandLabels.map((band, index) => ({
+                   name: band, color: BAND_COLOURS[index % BAND_COLOURS.length],
+                   data: byVolume.map((row) => (row.measured ? Math.round(((row.bands[band] ?? 0) / row.measured) * 1000) / 10 : 0)) })),
+               }) : null} />
+      </Section>
 
       <Section title="When the vehicles delivered were made" description="Deliveries by the month of manufacture the VIN names.">
         <Chart label="Deliveries by the VIN's month of manufacture" height={280} empty="No VIN month could be read in this period."

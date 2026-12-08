@@ -160,14 +160,12 @@ const market: MarketInsight = {
       shareLastYearPercent: 13.8, sharePoints: 0.4, monthMarket: 8232, monthHome: 1071 },
     cv: { market: 21185, home: 9185, sharePercent: 43.4, homeLastYear: 7955, homeYoyPercent: 15.5, marketYoyPercent: 14.4,
       shareLastYearPercent: 43.0, sharePoints: 0.4, monthMarket: 2010, monthHome: 917 } },
-    coverage: { deliveries: 1090, withDistrict: 1010 },
     districts: [{
       district: 'Cuttack', offices: ['Kataka'],
       pv: { market: 11106, home: 1494, sharePercent: 13.5, homeLastYear: 1546, homeYoyPercent: -3.4, marketYoyPercent: 5.3,
         shareLastYearPercent: 14.7, sharePoints: -1.2, monthMarket: 911, monthHome: 130 },
       cv: { market: 2039, home: 696, sharePercent: 34.1, homeLastYear: 772, homeYoyPercent: -9.8, marketYoyPercent: 2.5,
         shareLastYearPercent: 36.4, sharePoints: -2.3, monthMarket: 168, monthHome: 67 },
-      deliveries: 141, dealers: [{ dealer: 'Dealer A', deliveries: 141, pv: 90, cv: 51 }], monthHome: 197, shareOfHomePercent: 71.6,
     }],
   },
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
@@ -347,8 +345,9 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('+16.9 pt');                            // from its own share of the maker
     expect(text).toContain('Dealer A 121 on Dec 1 to 7, against 174 on the same days of Nov 2026');
     expect(text).toContain('District by district');
-    expect(text).toContain('71.6%');
-    expect(text).toContain('1,010 of 1,090 deliveries');
+    expect(text).toContain('Kataka');                              // the office the district's figure is of
+    expect(text).toContain('−1.2 pt');
+    expect(text).toContain('often the office beside the dealership');
   });
 
   it('market: without the state file the growth and district sections are left out', () => {

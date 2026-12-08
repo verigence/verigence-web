@@ -166,48 +166,43 @@ function GrowthSection({ data }: { data: MarketInsight }) {
   );
 }
 
-/** District by district: the maker's share where its customers live, and the dealerships' part of it. */
+/** District by district, by the office of registration: where the maker is strong and where it lost share. */
 function TerritorySection({ data }: { data: MarketInsight }) {
   const territory = data.territory!;
   const maker = territory.homeMaker;
-  const dealers = [...new Set(territory.districts.flatMap((row) => row.dealers.map((dealer) => dealer.dealer)))].sort();
   const largest = [...territory.districts].sort((a, b) => b.pv.market - a.pv.market).slice(0, 14);
-  const month = monthLabel(territory.month);
+  const lastYear = String(Number(territory.year) - 1);
   const columns: Column<TerritoryRow>[] = [
     { key: 'district', label: 'District', value: (row) => row.district,
       render: (row) => (<><span className="ins-primary">{row.district}</span><span className="ins-secondary">{row.offices.join(', ')}</span></>) },
     { key: 'market', label: `Cars registered, ${territory.year}`, numeric: true, value: (row) => row.pv.market, render: (row) => count(row.pv.market) },
+    { key: 'marketYoy', label: 'Cars, growth', numeric: true, value: (row) => row.pv.marketYoyPercent, render: (row) => change(row.pv.marketYoyPercent) },
     { key: 'home', label: 'Maker cars', numeric: true, value: (row) => row.pv.home, render: (row) => count(row.pv.home) },
+    { key: 'homeYoy', label: 'Maker cars, growth', numeric: true, value: (row) => row.pv.homeYoyPercent, render: (row) => change(row.pv.homeYoyPercent) },
     { key: 'share', label: 'Car share', numeric: true, value: (row) => row.pv.sharePercent, render: (row) => percent(row.pv.sharePercent, 1) },
     { key: 'sharePoints', label: 'On last year', numeric: true, value: (row) => row.pv.sharePoints,
       render: (row) => <span className={(row.pv.sharePoints ?? 0) <= -2 ? 'ins-tag ins-tag--flush is-warning' : undefined}>{points(row.pv.sharePoints)}</span> },
-    { key: 'homeYoy', label: 'Maker cars, growth', numeric: true, value: (row) => row.pv.homeYoyPercent, render: (row) => change(row.pv.homeYoyPercent) },
     { key: 'cvHome', label: 'Maker goods vehicles', numeric: true, value: (row) => row.cv.home, render: (row) => count(row.cv.home) },
+    { key: 'cvYoy', label: 'Maker goods, growth', numeric: true, value: (row) => row.cv.homeYoyPercent, render: (row) => change(row.cv.homeYoyPercent) },
     { key: 'cvShare', label: 'Goods share', numeric: true, value: (row) => row.cv.sharePercent, render: (row) => percent(row.cv.sharePercent, 1) },
-    { key: 'cvPoints', label: 'On last year', numeric: true, value: (row) => row.cv.sharePoints, render: (row) => points(row.cv.sharePoints) },
-    { key: 'monthHome', label: `Maker registered, ${month}`, numeric: true, value: (row) => row.monthHome, render: (row) => count(row.monthHome) },
-    { key: 'deliveries', label: `Dealerships delivered, ${month}`, numeric: true, value: (row) => row.deliveries, render: (row) => count(row.deliveries) },
-    { key: 'shareOfHome', label: 'Share of the maker', numeric: true, value: (row) => row.shareOfHomePercent, render: (row) => percent(row.shareOfHomePercent, 1) },
-    ...dealers.map((dealer): Column<TerritoryRow> => ({
-      key: `dealer-${dealer}`, label: dealer, numeric: true, value: (row) => row.dealers.find((entry) => entry.dealer === dealer)?.deliveries ?? 0,
-      render: (row) => count(row.dealers.find((entry) => entry.dealer === dealer)?.deliveries ?? 0) })),
+    { key: 'cvPoints', label: 'On last year', numeric: true, value: (row) => row.cv.sharePoints,
+      render: (row) => <span className={(row.cv.sharePoints ?? 0) <= -2 ? 'ins-tag ins-tag--flush is-warning' : undefined}>{points(row.cv.sharePoints)}</span> },
   ];
   return (
     <Section title="District by district"
-             description={`Where the customers live: ${maker}'s share of the cars registered in each district this year against last, and the dealerships' ${month} deliveries to that district's customers against the maker's registrations there.`}>
+             description={`${maker}'s share of the vehicles registered at each district's offices, ${shortMonth(territory.months[0])} to ${monthLabel(territory.month)} against the same months of ${lastYear}: where the maker is strong, and where it lost share.`}>
       <Chart label="Maker share of cars by district, this year and last" height={barsHeight(largest.length, true)} empty="No district on file."
              option={largest.length ? barOption({
                horizontal: true, labelWidth: 150, categories: largest.map((row) => row.district), format: (value) => `${value}%`,
                reference: territory.state.pv.sharePercent == null ? undefined : { value: territory.state.pv.sharePercent, label: 'State' },
                series: [{ name: territory.year, color: TONE.danger, data: largest.map((row) => row.pv.sharePercent) },
-                 { name: String(Number(territory.year) - 1), color: TONE.quiet, data: largest.map((row) => row.pv.shareLastYearPercent) }],
+                 { name: lastYear, color: TONE.quiet, data: largest.map((row) => row.pv.shareLastYearPercent) }],
              }) : null} />
       <DataTable columns={columns} rows={territory.districts} rowKey={(row) => row.district} sort={{ key: 'market', direction: 'desc' }} pageSize={15}
-                 csvName="districts-maker-share-and-dealership-deliveries" caption="Districts: the maker's share and the dealerships' deliveries" empty="No district on file." />
+                 csvName="districts-maker-share" caption="Districts: the maker's registrations and share, this year against last" empty="No district on file." />
       <p className="ins-footnote">
-        A delivery is placed by the customer's KYC address: {count(territory.coverage.withDistrict)} of {count(territory.coverage.deliveries)} deliveries
-        in Verigence for {month} carry one. A vehicle is registered some days after it is delivered, and at the office its owner chooses, so a
-        district's share is a guide and can pass 100% in a month.
+        A district here is where a vehicle was registered, which is often the office beside the dealership and not where its owner lives. So it is
+        not set against the dealerships' deliveries by customer address; those are on the Customer outreach tab.
       </p>
     </Section>
   );

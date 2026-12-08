@@ -402,15 +402,11 @@ export interface TerritorySide {
   market: number; home: number; sharePercent: number | null; homeLastYear: number | null; homeYoyPercent: number | null;
   marketYoyPercent: number | null; shareLastYearPercent: number | null; sharePoints: number | null; monthMarket: number; monthHome: number;
 }
-export interface TerritoryRow {
-  district: string; offices: string[]; pv: TerritorySide; cv: TerritorySide; deliveries: number;
-  dealers: { dealer: string; deliveries: number; pv: number; cv: number }[];
-  monthHome: number; shareOfHomePercent: number | null;
-}
+/** A district by the office its vehicles were registered at (not by where their owners live). */
+export interface TerritoryRow { district: string; offices: string[]; pv: TerritorySide; cv: TerritorySide }
 export interface TerritoryBlock {
   year: string; month: string; months: string[]; homeMaker: string;
   state: { pv: TerritorySide; cv: TerritorySide };
-  coverage: { deliveries: number; withDistrict: number };
   districts: TerritoryRow[];
 }
 

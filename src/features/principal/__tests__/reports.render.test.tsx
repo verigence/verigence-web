@@ -57,8 +57,8 @@ const products: ProductsInsight = {
   basis: { deliveries: 1563, statementDeals: 1531, withoutStatement: 32, thinBelow: 10 },
   products: [{ key: 'finance', label: 'Finance', how: '' }, { key: 'insurance', label: 'In-house insurance', how: '' }, { key: 'rsa', label: 'RSA', how: '' }],
   network: { deals: 1531, products: productSet, perDelivery: 57374 },
-  insuranceChannels: [{ key: 'INHOUSE_STATEMENT', label: 'In-house: premium on the statement', deals: 967, inhouse: true },
-    { key: 'OUTSIDE_UNCONFIRMED', label: 'Outside the dealer\'s code, not confirmed', deals: 325, inhouse: false }],
+  insuranceChannels: [{ key: 'INHOUSE', label: 'In-house', deals: 967, inhouse: true },
+    { key: 'OUTSIDE', label: 'Outside', deals: 325, inhouse: false }],
   dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deals: 661, products: productSet, perDelivery: 56605 }],
   outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, deals: 300, products: productSet, perDelivery: 60000 }],
   models: [], scopes: [],
@@ -212,6 +212,7 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('67%');
     expect(text).toContain('₹57,374');
     expect(text).toContain('32 deliveries have no statement yet');
+    expect(text).not.toMatch(/\bPC\b|confirmed by/);    // one uniform answer: never who or what decided it
   });
 
   it('discount: Outscope set against Inscope', () => {
@@ -247,6 +248,7 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('outside is 31% cheaper');
     expect(text).toContain('−21');                      // the outlet's gap, in policies
     expect(text).toContain('on 102 it is higher');
+    expect(text).not.toMatch(/\bPC\b|confirmed by/);
   });
 
   it('accessories: rupees per delivery against the same models, and the invoice check', () => {

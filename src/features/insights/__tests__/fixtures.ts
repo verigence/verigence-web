@@ -179,8 +179,7 @@ export const discounts: DiscountInsight = {
 
 const channel = (deals: number, inhouse: number, outside: number) => ({
   deals,
-  channels: { INHOUSE_STATEMENT: inhouse - 13, INHOUSE_DEALER_CODE: 13, INHOUSE_INVOICE: 0, INHOUSE_CONFIRMED: 0, EXTERNAL_CONFIRMED: 5,
-    OUTSIDE_UNCONFIRMED: outside - 5, NO_POLICY: deals - inhouse - outside },
+  channels: { INHOUSE: inhouse, OUTSIDE: outside, NO_POLICY: deals - inhouse - outside },
   inhouse, inhousePercent: Math.round((inhouse / deals) * 1000) / 10, inhousePremium: inhouse * 48_000,
   outside, outsidePercent: Math.round((outside / deals) * 1000) / 10, outsidePremium: outside * 36_000, noPolicy: deals - inhouse - outside,
 });
@@ -188,12 +187,7 @@ const channel = (deals: number, inhouse: number, outside: number) => ({
 export const insurance: InsuranceInsight = {
   ...envelope('insurance'),
   basis: { liveJourneys: 1253, statementDeals: 623, policiesOnFile: 573, policiesWithCovers: 310, renewalDatesRead: 540, thinBelow: 10 },
-  channelLabels: {
-    INHOUSE_STATEMENT: 'In-house: premium on the statement', INHOUSE_DEALER_CODE: "In-house: dealer's code on the policy",
-    INHOUSE_INVOICE: 'In-house: premium on the dealer invoice', INHOUSE_CONFIRMED: 'In-house: confirmed by the PC',
-    EXTERNAL_CONFIRMED: 'Outside: confirmed by the PC', OUTSIDE_UNCONFIRMED: "Outside the dealer's code, not confirmed",
-    NO_POLICY: 'No policy on file',
-  },
+  channelLabels: { INHOUSE: 'In-house', OUTSIDE: 'Outside', NO_POLICY: 'No policy on file' },
   network: channel(623, 415, 163),
   dealers: [{ key: 'd-utkal', label: 'Utkal Mahindra', parent: null, thin: false, ...channel(376, 245, 110) }],
   outlets: [
@@ -202,10 +196,10 @@ export const insurance: InsuranceInsight = {
   ],
   models: [{ key: 'MAXX HD', label: 'MAXX HD', parent: 'CV', thin: false, ...channel(151, 76, 60) }],
   outsideAgents: [
-    { key: 'code:PS000041087', agent: 'An Agent', code: 'PS0000041087', codes: ['PS0000041087', 'PS000041087'], policies: 19, premium: 579_604, confirmedOutside: 2,
+    { key: 'code:PS000041087', agent: 'An Agent', code: 'PS0000041087', codes: ['PS0000041087', 'PS000041087'], policies: 19, premium: 579_604,
       dealers: ['Utkal Mahindra'], outlets: [{ outlet: 'Utkal Mahindra - CDA', policies: 12 }, { outlet: 'Utkal Mahindra - BARBIL', policies: 7 }],
       journeys: [{ journeyId: 'j-3', reference: 'MO-000789' }] },
-    { key: 'none', agent: 'No agent or code on the policy', code: null, codes: [], policies: 28, premium: 1_020_000, confirmedOutside: 0,
+    { key: 'none', agent: 'No agent or code on the policy', code: null, codes: [], policies: 28, premium: 1_020_000,
       dealers: ['Aditya Motors'], outlets: [{ outlet: 'Aditya Motors - Jajpur', policies: 28 }], journeys: [] },
   ],
   dealerCodeOffStatement: { policies: 9, premium: 622_813,

@@ -11,7 +11,7 @@ import {
 
 const SPLIT = [
   { label: 'In-house', tone: 'a' as const },
-  { label: "Outside the dealer's code", tone: 'b' as const },
+  { label: 'Outside', tone: 'b' as const },
   { label: 'No policy on file', tone: 'none' as const },
 ];
 
@@ -49,8 +49,6 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       render: (row) => (<><span className="ins-primary">{row.agent}</span><span className="ins-secondary">{row.codes.length > 1 ? `Codes ${row.codes.join(', ')}` : row.code ? `Code ${row.code}` : 'No code read'}</span></>) },
     { key: 'policies', label: 'Policies', numeric: true, value: (row) => row.policies, render: (row) => count(row.policies) },
     { key: 'premium', label: 'Premium', numeric: true, value: (row) => row.premium, render: (row) => rupeesShort(row.premium) },
-    { key: 'confirmedOutside', label: 'Confirmed outside', numeric: true, value: (row) => row.confirmedOutside,
-      render: (row) => `${count(row.confirmedOutside)} of ${count(row.policies)}` },
     { key: 'outlets', label: 'Outlets', value: (row) => row.outlets.map((o) => o.outlet).join(', '),
       render: (row) => (
         <span className="ins-secondary ins-wrap">
@@ -94,7 +92,7 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       <Tiles label="Totals" items={[
         { label: 'In-house insurance', value: percent(network.inhousePercent), meter: network.inhousePercent ?? 0,
           detail: `${count(network.inhouse)} of ${count(network.deals)} deals · ${rupeesShort(network.inhousePremium)} premium` },
-        { label: "Outside the dealer's code", value: count(network.outside), tone: network.outside ? 'warning' : 'default',
+        { label: 'Outside', value: count(network.outside), tone: network.outside ? 'warning' : 'default',
           detail: `${percent(network.outsidePercent)} of deals · ${rupeesShort(network.outsidePremium)} premium` },
         { label: 'No policy on file', value: count(network.noPolicy), detail: 'Deals with a statement and no policy read' },
         { label: "Dealer's code, premium not on the statement", value: count(off.policies), tone: off.policies ? 'warning' : 'default',
@@ -103,11 +101,11 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       <p className="ins-footnote">Of {count(data.basis.statementDeals)} deals with the account statement on file; {count(data.basis.policiesOnFile)} have a policy read.</p>
 
       <div className="ins-grid">
-        <Section title="Where the insurance went" description="Deals with a statement, by who placed the policy.">
+        <Section title="Where the insurance went" description="Deals with a statement, by where the policy was placed.">
           <Chart label="Deals by insurance channel" height={280}
                  option={network.deals ? donutOption([
                    { name: 'In-house', value: network.inhouse, color: TONE.primary },
-                   { name: "Outside the dealer's code", value: network.outside, color: TONE.warning },
+                   { name: 'Outside', value: network.outside, color: TONE.warning },
                    { name: 'No policy on file', value: network.noPolicy, color: TONE.quiet },
                  ], { value: percent(network.inhousePercent), label: 'in-house' }) : null} />
         </Section>
@@ -128,13 +126,13 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
 
       <Section title="Which outlet feeds which agent"
                description="Outside policies by agent and outlet: a dark cell on one row is one agent taking many policies out of one outlet.">
-        <Chart label="Outside policies by agent and outlet" height={Math.max(220, heat.rows.length * 34 + 110)} empty="No policy is outside the dealer's code."
+        <Chart label="Outside policies by agent and outlet" height={Math.max(220, heat.rows.length * 34 + 110)} empty="No outside policy."
                option={heat.cells.length ? heatmapOption({ ...heat, valueLabel: 'Outside policies' }) : null} />
       </Section>
 
       <div className="ins-grid">
-        <Section title="Premium going outside, by agent" description="The agents with the most premium on policies outside the dealer's code.">
-          <Chart label="Outside premium by agent" height={barsHeight(agents.length)} empty="No policy is outside the dealer's code."
+        <Section title="Premium going outside, by agent" description="The agents with the most premium on outside policies.">
+          <Chart label="Outside premium by agent" height={barsHeight(agents.length)} empty="No outside policy."
                  option={agents.length ? barOption({
                    horizontal: true, labels: true, format: rupeesShort, categories: agents.map((row) => row.agent),
                    series: [{ name: 'Premium', data: agents.map((row) => row.premium), color: TONE.warning }],
@@ -151,7 +149,7 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       </div>
 
       <Section title={`In-house against outside, by ${GROUPING_NAME[group].toLowerCase()}`}
-               description="In-house: confirmed by the PC, the premium is on the dealer's statement, or the policy carries the dealer's own code."
+               description="In-house is insurance placed through the dealership; outside is a policy placed elsewhere."
                actions={<Switcher label="Group by" options={GROUPINGS} value={group} onChange={setGroup} />}>
         <Legend items={SPLIT} />
         <DataTable columns={columns} rows={rows} rowKey={(row) => row.key} sort={{ key: 'deals', direction: 'desc' }}
@@ -160,10 +158,10 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       </Section>
 
       <Section title="Agents the outside policies went through"
-               description="Policies outside the dealer's code, grouped by the agent code printed on the policy. One agent across many deals of an outlet is worth a question.">
+               description="Outside policies, grouped by the agent code printed on the policy. One agent across many deals of an outlet is worth a question.">
         <DataTable columns={agentColumns} rows={data.outsideAgents} rowKey={(row) => row.key} pageSize={10}
                    sort={{ key: 'policies', direction: 'desc' }} csvName="outside-insurance-agents"
-                   caption="Agents on outside policies" empty="No policy is outside the dealer's code." />
+                   caption="Agents on outside policies" empty="No outside policy." />
       </Section>
 
       {off.policies > 0 ? (
@@ -211,7 +209,7 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
                    ]} />
       </Section>
 
-      <Section title="How each policy was placed" description="Every deal with a statement, by what decided its channel.">
+      <Section title="In-house, outside and no policy" description="Every deal with a statement: placed in-house, placed outside, or no policy on file.">
         <MeterList empty="No deal with an account statement matches these filters."
                    rows={Object.entries(data.channelLabels).map(([key, label]) => ({
                      key, label, value: network.channels[key] ?? 0, display: count(network.channels[key] ?? 0),

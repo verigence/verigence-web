@@ -136,7 +136,6 @@ export interface OutsideAgent {
   code: string | null;
   policies: number;
   premium: number | null;
-  confirmedOutside: number;
   /** Every code read for this agent; more than one where a reader dropped a digit. */
   codes: string[];
   dealers: string[];

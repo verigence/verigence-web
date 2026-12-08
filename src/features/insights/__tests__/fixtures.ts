@@ -159,10 +159,10 @@ export const discounts: DiscountInsight = {
       givenPercent: 3.3, perDeal: 52_818, typicalDiscount: 55_000, verdicts: verdicts(227_567, 1_032_999, 787_990, 0) },
   ],
   outliers: [
-    { journeyId: 'j-1', reference: 'MO-000123', customer: 'A Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur', pc: 'A PC',
+    { journeyId: 'j-1', reference: 'MO-000123', customer: 'A Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur',
       model: 'NEW SCORPIO N', variant: 'Z8 L', bookingDate: '2026-10-12', exShowroom: 2_100_000, given: 765_000, percent: 36.4,
       lines: [{ key: 'CORPORATE_PRIVILEGE', label: 'Corporate discount', amount: 765_000 }], verdicts: ['ENTITLEMENT_UNKNOWN'] },
-    { journeyId: 'j-2', reference: 'MO-000456', customer: 'B Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'B PC',
+    { journeyId: 'j-2', reference: 'MO-000456', customer: 'B Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
       model: 'THAR ROXX', variant: null, bookingDate: '2026-10-20', exShowroom: 91_361_999, given: 800_000, percent: null,
       lines: [{ key: 'EXCHANGE_BONUS', label: 'Exchange bonus', amount: 730_000 }, { key: 'CASH_DISCOUNT', label: 'Consumer offer / scheme discount', amount: 70_000 }],
       verdicts: [] },
@@ -179,8 +179,7 @@ export const discounts: DiscountInsight = {
 
 const channel = (deals: number, inhouse: number, outside: number) => ({
   deals,
-  channels: { INHOUSE_STATEMENT: inhouse - 13, INHOUSE_DEALER_CODE: 13, INHOUSE_INVOICE: 0, INHOUSE_CONFIRMED: 0, EXTERNAL_CONFIRMED: 5,
-    OUTSIDE_UNCONFIRMED: outside - 5, NO_POLICY: deals - inhouse - outside },
+  channels: { INHOUSE: inhouse, OUTSIDE: outside, NO_POLICY: deals - inhouse - outside },
   inhouse, inhousePercent: Math.round((inhouse / deals) * 1000) / 10, inhousePremium: inhouse * 48_000,
   outside, outsidePercent: Math.round((outside / deals) * 1000) / 10, outsidePremium: outside * 36_000, noPolicy: deals - inhouse - outside,
 });
@@ -188,12 +187,7 @@ const channel = (deals: number, inhouse: number, outside: number) => ({
 export const insurance: InsuranceInsight = {
   ...envelope('insurance'),
   basis: { liveJourneys: 1253, statementDeals: 623, policiesOnFile: 573, policiesWithCovers: 310, renewalDatesRead: 540, thinBelow: 10 },
-  channelLabels: {
-    INHOUSE_STATEMENT: 'In-house: premium on the statement', INHOUSE_DEALER_CODE: "In-house: dealer's code on the policy",
-    INHOUSE_INVOICE: 'In-house: premium on the dealer invoice', INHOUSE_CONFIRMED: 'In-house: confirmed by the PC',
-    EXTERNAL_CONFIRMED: 'Outside: confirmed by the PC', OUTSIDE_UNCONFIRMED: "Outside the dealer's code, not confirmed",
-    NO_POLICY: 'No policy on file',
-  },
+  channelLabels: { INHOUSE: 'In-house', OUTSIDE: 'Outside', NO_POLICY: 'No policy on file' },
   network: channel(623, 415, 163),
   dealers: [{ key: 'd-utkal', label: 'Utkal Mahindra', parent: null, thin: false, ...channel(376, 245, 110) }],
   outlets: [
@@ -202,10 +196,10 @@ export const insurance: InsuranceInsight = {
   ],
   models: [{ key: 'MAXX HD', label: 'MAXX HD', parent: 'CV', thin: false, ...channel(151, 76, 60) }],
   outsideAgents: [
-    { key: 'code:PS000041087', agent: 'An Agent', code: 'PS0000041087', codes: ['PS0000041087', 'PS000041087'], policies: 19, premium: 579_604, confirmedOutside: 2,
+    { key: 'code:PS000041087', agent: 'An Agent', code: 'PS0000041087', codes: ['PS0000041087', 'PS000041087'], policies: 19, premium: 579_604,
       dealers: ['Utkal Mahindra'], outlets: [{ outlet: 'Utkal Mahindra - CDA', policies: 12 }, { outlet: 'Utkal Mahindra - BARBIL', policies: 7 }],
       journeys: [{ journeyId: 'j-3', reference: 'MO-000789' }] },
-    { key: 'none', agent: 'No agent or code on the policy', code: null, codes: [], policies: 28, premium: 1_020_000, confirmedOutside: 0,
+    { key: 'none', agent: 'No agent or code on the policy', code: null, codes: [], policies: 28, premium: 1_020_000,
       dealers: ['Aditya Motors'], outlets: [{ outlet: 'Aditya Motors - Jajpur', policies: 28 }], journeys: [] },
   ],
   dealerCodeOffStatement: { policies: 9, premium: 622_813,
@@ -284,12 +278,12 @@ export const payments: PaymentsInsight = {
   outlets: [{ key: 'o-cda', label: 'Utkal Mahindra - CDA', parent: 'Utkal Mahindra', ...pay(114, 80_000_000, 6.3) }],
   cashAboveLimit: [],
   cashAroundLimit: [
-    { journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'A PC',
+    { journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
       amount: 200_000, band: 'AT', date: '2026-10-14', receiptNumber: 'R-77' },
-    { journeyId: 'j-9', reference: 'MO-778', customer: 'G Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur', pc: 'B PC',
+    { journeyId: 'j-9', reference: 'MO-778', customer: 'G Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur',
       amount: 199_000, band: 'NEAR', date: '2026-10-20', receiptNumber: 'R-90' },
   ],
-  cashAboveLimitInAll: [{ journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'A PC',
+  cashAboveLimitInAll: [{ journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
     cashTotal: 310_000, cashReceipts: 2, largestReceipt: 260_000 }],
 };
 

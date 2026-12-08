@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { barOption, SERIES, TONE, topBy } from '../../insights/charts/chartOptions';
+import { barOption, donutOption, SERIES, TONE, topBy } from '../../insights/charts/chartOptions';
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, percent, rupees, rupeesShort, shortOutlet } from '../../insights/insightFormat';
 import {
@@ -16,6 +16,8 @@ const GROUPS = [
 ] as const;
 type Group = (typeof GROUPS)[number]['value'];
 const NAME: Record<string, string> = { ...GROUPING_NAME, scopes: 'Deal type' };
+/** The insurance on a delivery is shown one way: in-house, outside, or no policy on file. */
+const PLACED_TONE: Record<string, string> = { INHOUSE: TONE.good, OUTSIDE: TONE.warning, NO_POLICY: TONE.quiet };
 
 /** Products sold with the car, on deliveries that have the account statement on file. */
 export default function ProductsReport({ data }: { data: ProductsInsight }) {
@@ -23,6 +25,10 @@ export default function ProductsReport({ data }: { data: ProductsInsight }) {
   const rows = data[group];
   const network = data.network;
   const outlets = topBy(data.outlets, (row) => row.deals, 16);
+  const placed = {
+    total: data.insuranceChannels.reduce((sum, row) => sum + row.deals, 0),
+    inhouse: data.insuranceChannels.reduce((sum, row) => sum + (row.inhouse ? row.deals : 0), 0),
+  };
   const mostCharged = Math.max(...rows.map((row) => row.perDelivery ?? 0), 1);
 
   const columns: Column<DeliveredProductRow>[] = [
@@ -70,15 +76,12 @@ export default function ProductsReport({ data }: { data: ProductsInsight }) {
         </Section>
       </div>
 
-      <Section title="Insurance: in-house against outside" description="How the insurance on these deliveries was placed, by the one insurance rule.">
-        <Chart label="Deliveries by insurance channel" height={barsHeight(data.insuranceChannels.length, true)} empty="No delivery with a statement in this period."
-               option={data.insuranceChannels.length ? barOption({
-                 horizontal: true, stacked: true, labelWidth: 280, categories: data.insuranceChannels.map((row) => row.label),
-                 series: [
-                   { name: 'In-house', data: data.insuranceChannels.map((row) => (row.inhouse ? row.deals : 0)), color: TONE.good },
-                   { name: 'Outside or none', data: data.insuranceChannels.map((row) => (row.inhouse ? 0 : row.deals)), color: TONE.warning },
-                 ],
-               }) : null} />
+      <Section title="Insurance: in-house against outside" description="Where the insurance on these deliveries was placed: in-house, outside, or no policy on file.">
+        <Chart label="Deliveries by where the insurance was placed" height={280} empty="No delivery with a statement in this period."
+               option={placed.total ? donutOption(
+                 data.insuranceChannels.map((row) => ({ name: row.label, value: row.deals, color: PLACED_TONE[row.key] ?? TONE.quiet })),
+                 { value: percent((placed.inhouse / placed.total) * 100), label: 'in-house' },
+               ) : null} />
       </Section>
 
       <Section title={`By ${NAME[group].toLowerCase()}`}

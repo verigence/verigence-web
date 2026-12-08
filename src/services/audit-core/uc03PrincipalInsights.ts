@@ -10,7 +10,7 @@ import { useSessionStore } from '../../store/sessionStore';
  *
  * GET /p2/v1/tenants/{tenantId}/principal-insights/{report}?dealer_id=&outlet_id=&from=&to=
  */
-export const PRINCIPAL_REPORTS = ['deliveries', 'products', 'discount', 'consultants', 'stock', 'outreach', 'market'] as const;
+export const PRINCIPAL_REPORTS = ['deliveries', 'products', 'insurance', 'accessories', 'discount', 'consultants', 'buyers', 'stock', 'outreach', 'market'] as const;
 export type PrincipalReport = (typeof PRINCIPAL_REPORTS)[number];
 
 export type PrincipalEnvelope = Omit<InsightEnvelope, 'report'> & { report: PrincipalReport };
@@ -67,6 +67,113 @@ export interface ProductsInsight extends PrincipalEnvelope {
   scopes: DeliveredProductRow[];
 }
 
+// --------------------------------------------------------------------------- insurance, accessories (shared cuts)
+
+export interface Cuts<Row> {
+  dealers: Row[];
+  outlets: Row[];
+  models: Row[];
+  categories: Row[];
+  customerTypes: Row[];
+  priceBands: Row[];
+  months: Row[];
+  districts: Row[];
+  consultants: Row[];
+}
+
+export interface InsuranceBlock {
+  deals: number;
+  inhouse: number;
+  inhousePercent: number | null;
+  outside: number;
+  noPolicy: number;
+  inhousePremium: number | null;
+  typicalInhousePremium: number | null;
+  typicalOutsidePremium: number | null;
+  inhouseRate: number | null;
+  outsideRate: number | null;
+  lostPremium: number | null;
+  expectedPercent: number | null;
+  gapPolicies: number;
+}
+export type InsuranceRow = GroupRow & InsuranceBlock;
+export interface DeliveredInsuranceInsight extends PrincipalEnvelope, Cuts<InsuranceRow> {
+  basis: { deliveries: number; statementDeals: number; withoutStatement: number; thinBelow: number; consultantDeals: number; coversReadInhouse: number; coversReadOutside: number };
+  network: InsuranceBlock;
+  channels: { key: string; label: string; deals: number; inhouse: boolean }[];
+  insurers: { insurer: string; inhouse: number; outside: number; premium: number | null }[];
+  covers: { cover: string; inhousePercent: number | null; outsidePercent: number | null }[];
+  statementCheck: { compared: number; equal: number; statementHigher: number; statementHigherAmount: number | null; typicalHigher: number | null; statementLower: number };
+}
+
+export interface AccessoriesBlock {
+  deals: number;
+  takers: number;
+  attachPercent: number | null;
+  none: number;
+  amount: number;
+  perDelivery: number | null;
+  typicalOfTakers: number | null;
+  percentOfPrice: number | null;
+  expectedPerDelivery: number | null;
+  gap: number | null;
+  coveredByDiscount: number;
+  coveredByDiscountPercent: number | null;
+}
+export type AccessoriesRow = GroupRow & AccessoriesBlock;
+export interface AccessoriesInsight extends PrincipalEnvelope, Cuts<AccessoriesRow> {
+  basis: { deliveries: number; statementDeals: number; withoutStatement: number; thinBelow: number; consultantDeals: number };
+  network: AccessoriesBlock;
+  valueBands: { band: string; deals: number }[];
+  discount: {
+    withAccessories: { deals: number; perCar: number | null };
+    withoutAccessories: { deals: number; perCar: number | null };
+    kitDiscountDeals: number;
+    kitDiscount: number | null;
+  };
+  invoices: { takers: number; withInvoice: number; chargedNoInvoice: number; invoiceNoCharge: number; compared: number; agree: number; statementHigher: number; invoiceHigher: number };
+  items: { journeysWithInvoice: number; lines: number; units: number; value: number; itemsSeen: number; topModels: string[];
+    items: { label: string; lines: number; units: number; value: number; journeys: number; dealers: Record<string, number>; models: Record<string, number> }[] };
+}
+
+// --------------------------------------------------------------------------- who buys what
+
+export interface BuyerProfile {
+  deliveries: number;
+  sharePercent: number | null;
+  typicalAge: number | null;
+  passengerPercent: number | null;
+  commercialPercent: number | null;
+  electricPercent: number | null;
+  typicalExShowroom: number | null;
+  statementDeals: number;
+  financedPercent: number | null;
+  inhouseInsurancePercent: number | null;
+  accessoriesPerDelivery: number | null;
+  extendedWarrantyPercent: number | null;
+  discountPerCar: number | null;
+  topModels: { model: string; deliveries: number }[];
+}
+export interface BuyerRow extends GroupRow {
+  deliveries: number;
+  typicalAge: number | null;
+  bands: Record<string, number>;
+  under36Percent: number | null;
+  over45Percent: number | null;
+  femalePercent: number | null;
+}
+export interface BuyersInsight extends PrincipalEnvelope {
+  basis: { deliveries: number; individuals: number; notIndividuals: number; withAge: number; withoutAge: number; withGender: number; thinBelow: number };
+  ageGroups: string[];
+  network: BuyerProfile;
+  groups: (BuyerProfile & { group: string })[];
+  models: BuyerRow[];
+  categories: BuyerRow[];
+  dealers: BuyerRow[];
+  outlets: BuyerRow[];
+  genders: (BuyerProfile & { gender: string })[];
+}
+
 // --------------------------------------------------------------------------- inscope against outscope
 
 export interface ScopeBlock {
@@ -114,6 +221,9 @@ export interface ConsultantRow {
   excessDeals: number;
   statementDeals: number;
   products: Record<string, number | null>;
+  /** Rupees per delivery with a statement: accessories billed, and everything charged with the car. */
+  accessoriesPerDelivery: number | null;
+  chargedPerDelivery: number | null;
   outscope: number;
 }
 export interface ConsultantsInsight extends PrincipalEnvelope {
@@ -122,7 +232,7 @@ export interface ConsultantsInsight extends PrincipalEnvelope {
     listedFrom: number; consultantsListed: number; consultantsWithFew: number; deliveriesWithFew: number;
   };
   products: ProductInfo[];
-  network: ScopeBlock & { statementDeals: number; products: Record<string, number | null> };
+  network: ScopeBlock & { statementDeals: number; products: Record<string, number | null>; accessoriesPerDelivery: number | null; chargedPerDelivery: number | null };
   consultants: ConsultantRow[];
 }
 
@@ -247,12 +357,65 @@ export interface MarketInsight extends PrincipalEnvelope {
       dealerships: Series; dealershipsSharePercent: Series;
     }[];
   } | null;
+  /** The state market against the year before, the maker inside it, each dealership inside the maker. */
+  growth: GrowthBlock | null;
+  /** District by district: the maker's share, and the dealerships' deliveries against its registrations. */
+  territory: TerritoryBlock | null;
   sources: { month: string; segment: string; title: string; url: string }[];
+}
+
+export interface GrowthCompare {
+  market: number; marketLastYear: number; marketYoyPercent: number | null;
+  home: number; homeLastYear: number; homeYoyPercent: number | null;
+  sharePercent: number | null; shareLastYearPercent: number | null; sharePoints: number | null;
+}
+export interface GrowthSegment {
+  segment: string; label: string; totalLabel: string;
+  market: Series; marketLastYear: Series; marketYoyPercent: Series;
+  home: Series; homeLastYear: Series; homeYoyPercent: Series;
+  sharePercent: Series; shareLastYearPercent: Series; sharePoints: Series;
+  ytd: GrowthCompare;
+  recent: GrowthCompare & { months: string[] };
+  makers: { maker: string; home: boolean; units: number; lastYear: number; yoyPercent: number | null; sharePercent: number | null; sharePoints: number | null }[];
+  electric: { units: number; lastYear: number; yoyPercent: number | null } | null;
+}
+export interface GrowthChange {
+  from: string; to: string; units: [number, number]; dealerPercent: number; homePercent: number | null; marketPercent: number | null;
+  /** The three parts of the dealership's change, in points of it: they add up to dealerPercent. */
+  marketEffect: number; homeShareEffect: number; ownShareEffect: number;
+}
+export interface GrowthDealer {
+  dealer: string; months: string[]; units: number[]; segments: { segment: string; units: number[] }[];
+  /** The two records the month is counted from: deliveries in Verigence and the DMS delivery register. */
+  verigence: number[]; register: (number | null)[]; fromRegister: boolean[];
+  /** A month fit to compare: covered whole by the register, and not the month to date. */
+  measured: boolean[];
+  homeUnits: (number | null)[]; sharePercent: (number | null)[];
+  changes: GrowthChange[];
+  monthToDate: { month: string; throughDay: number; units: number; previousMonth: string | null; previousSameDays: number | null } | null;
+}
+export interface GrowthBlock {
+  year: string; lastYear: string; months: string[]; through: string; monthToDate: string;
+  segments: GrowthSegment[]; dealers: GrowthDealer[]; all: GrowthDealer | null;
+}
+export interface TerritorySide {
+  market: number; home: number; sharePercent: number | null; homeLastYear: number | null; homeYoyPercent: number | null;
+  marketYoyPercent: number | null; shareLastYearPercent: number | null; sharePoints: number | null; monthMarket: number; monthHome: number;
+}
+/** A district by the office its vehicles were registered at (not by where their owners live). */
+export interface TerritoryRow { district: string; offices: string[]; pv: TerritorySide; cv: TerritorySide }
+export interface TerritoryBlock {
+  year: string; month: string; months: string[]; homeMaker: string;
+  state: { pv: TerritorySide; cv: TerritorySide };
+  districts: TerritoryRow[];
 }
 
 export interface PrincipalByReport {
   deliveries: DeliveriesInsight;
   products: ProductsInsight;
+  insurance: DeliveredInsuranceInsight;
+  accessories: AccessoriesInsight;
+  buyers: BuyersInsight;
   discount: ScopeDiscountInsight;
   consultants: ConsultantsInsight;
   stock: StockInsight;

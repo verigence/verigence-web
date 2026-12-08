@@ -46,7 +46,6 @@ export interface JourneyRef {
   customer?: string | null;
   dealer?: string;
   outlet?: string;
-  pc?: string | null;
 }
 
 // --------------------------------------------------------------------------- sales
@@ -136,7 +135,6 @@ export interface OutsideAgent {
   code: string | null;
   policies: number;
   premium: number | null;
-  confirmedOutside: number;
   /** Every code read for this agent; more than one where a reader dropped a digit. */
   codes: string[];
   dealers: string[];

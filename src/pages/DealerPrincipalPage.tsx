@@ -7,8 +7,11 @@ import PageHeader from '../components/PageHeader';
 import { dateTimeLabel, dayLabel, quickRange, shortOutlet, type QuickRange } from '../features/insights/insightFormat';
 import { Notes } from '../features/insights/InsightParts';
 import { PRINCIPAL_REPORT_INFO, principalReportFromParam } from '../features/principal/principalCatalog';
+import AccessoriesReport from '../features/principal/reports/AccessoriesReport';
+import BuyersReport from '../features/principal/reports/BuyersReport';
 import ConsultantsReport from '../features/principal/reports/ConsultantsReport';
 import DeliveriesReport from '../features/principal/reports/DeliveriesReport';
+import InsuranceReport from '../features/principal/reports/InsuranceReport';
 import MarketReport from '../features/principal/reports/MarketReport';
 import OutreachReport from '../features/principal/reports/OutreachReport';
 import ProductsReport from '../features/principal/reports/ProductsReport';
@@ -31,6 +34,9 @@ const DATE_WORD = { delivery: 'Delivered', dms: 'Booked (DMS)', none: '' } as co
 function Report({ report, data }: { report: PrincipalReport; data: PrincipalByReport[PrincipalReport] }) {
   switch (report) {
     case 'products': return <ProductsReport data={data as PrincipalByReport['products']} />;
+    case 'insurance': return <InsuranceReport data={data as PrincipalByReport['insurance']} />;
+    case 'accessories': return <AccessoriesReport data={data as PrincipalByReport['accessories']} />;
+    case 'buyers': return <BuyersReport data={data as PrincipalByReport['buyers']} />;
     case 'discount': return <ScopeDiscountReport data={data as PrincipalByReport['discount']} />;
     case 'consultants': return <ConsultantsReport data={data as PrincipalByReport['consultants']} />;
     case 'stock': return <StockReport data={data as PrincipalByReport['stock']} />;

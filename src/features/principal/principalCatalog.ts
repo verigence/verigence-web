@@ -11,6 +11,18 @@ export const PRINCIPAL_REPORT_INFO: Record<PrincipalReport, { label: string; tit
     label: 'Products sold', title: 'Products sold on deliveries', dates: 'delivery',
     description: 'Finance, in-house insurance, accessories, FASTag, RSA, extended warranty and scrappage on confirmed deliveries.',
   },
+  insurance: {
+    label: 'Insurance', title: 'Insurance on deliveries', dates: 'delivery',
+    description: 'Where the policies go: in-house against outside by outlet, model, customer and consultant, the premium not written in-house, and what each side pays.',
+  },
+  accessories: {
+    label: 'Accessories', title: 'Accessories on deliveries', dates: 'delivery',
+    description: 'Attach rate and rupees per delivery against what the same models bring elsewhere, the items fitted, and accessories given back as discount.',
+  },
+  buyers: {
+    label: 'Buyers', title: 'Who buys what', dates: 'delivery',
+    description: 'The customer\'s age group and gender by model, and what each age group takes with the car.',
+  },
   discount: {
     label: 'Inscope vs Outscope', title: 'Discount: Inscope against Outscope', dates: 'delivery',
     description: 'Discount per car and excess discount on Outscope deliveries against Inscope, model by model.',

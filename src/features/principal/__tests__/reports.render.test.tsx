@@ -4,7 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { principalReportFromParam, PRINCIPAL_REPORT_INFO } from '../principalCatalog';
+import AccessoriesReport from '../reports/AccessoriesReport';
+import BuyersReport from '../reports/BuyersReport';
 import ConsultantsReport from '../reports/ConsultantsReport';
+import InsuranceReport from '../reports/InsuranceReport';
 import DeliveriesReport from '../reports/DeliveriesReport';
 import MarketReport from '../reports/MarketReport';
 import OutreachReport from '../reports/OutreachReport';
@@ -13,6 +16,7 @@ import ScopeDiscountReport from '../reports/ScopeDiscountReport';
 import StockReport from '../reports/StockReport';
 import { PRINCIPAL_REPORTS } from '../../../services/audit-core/uc03PrincipalInsights';
 import type {
+  AccessoriesBlock, AccessoriesInsight, BuyerProfile, BuyersInsight, DeliveredInsuranceInsight, InsuranceBlock,
   ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, OutreachInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
   ScopeDiscountInsight, StockBlock, StockInsight,
 } from '../../../services/audit-core/uc03PrincipalInsights';
@@ -53,8 +57,8 @@ const products: ProductsInsight = {
   basis: { deliveries: 1563, statementDeals: 1531, withoutStatement: 32, thinBelow: 10 },
   products: [{ key: 'finance', label: 'Finance', how: '' }, { key: 'insurance', label: 'In-house insurance', how: '' }, { key: 'rsa', label: 'RSA', how: '' }],
   network: { deals: 1531, products: productSet, perDelivery: 57374 },
-  insuranceChannels: [{ key: 'INHOUSE_STATEMENT', label: 'In-house: premium on the statement', deals: 967, inhouse: true },
-    { key: 'OUTSIDE_UNCONFIRMED', label: 'Outside the dealer\'s code, not confirmed', deals: 325, inhouse: false }],
+  insuranceChannels: [{ key: 'INHOUSE', label: 'In-house', deals: 967, inhouse: true },
+    { key: 'OUTSIDE', label: 'Outside', deals: 325, inhouse: false }],
   dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deals: 661, products: productSet, perDelivery: 56605 }],
   outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, deals: 300, products: productSet, perDelivery: 60000 }],
   models: [], scopes: [],
@@ -82,10 +86,11 @@ const consultants: ConsultantsInsight = {
   basis: { deliveries: 1563, named: 1433, notNamed: 130, fromDms: 602, fromForm: 757, formAsDms: 74, listedFrom: 5,
     consultantsListed: 1, consultantsWithFew: 348, deliveriesWithFew: 582 },
   products: products.products,
-  network: { ...side({ deliveries: 1531, perCar: 22213, givenPercent: 1.69 }), statementDeals: 1531, products: { finance: 88.8, insurance: 67.2, rsa: 28.2 } },
+  network: { ...side({ deliveries: 1531, perCar: 22213, givenPercent: 1.69 }), statementDeals: 1531, products: { finance: 88.8, insurance: 67.2, rsa: 28.2 },
+    accessoriesPerDelivery: 16973, chargedPerDelivery: 61240 },
   consultants: [{ key: 'a|ASHA ROUT', consultant: 'Asha Rout', dealer: 'Dealer A', outlet: 'Dealer A - Town', deliveries: 24, topModel: 'SUV',
     billedDeliveries: 24, given: 720000, perCar: 30000, givenPercent: 2.9, index: 1.42, aboveExpected: 213000, excess: 67900, excessDeals: 6,
-    statementDeals: 24, products: { finance: 91.7, insurance: 58.3, rsa: 25 }, outscope: 3 }],
+    statementDeals: 24, products: { finance: 91.7, insurance: 58.3, rsa: 25 }, accessoriesPerDelivery: 21450, chargedPerDelivery: 58300, outscope: 3 }],
 };
 
 const stockBlock = (over: Partial<StockBlock> = {}): StockBlock => ({
@@ -124,6 +129,45 @@ const market: MarketInsight = {
       makers: [{ maker: 'Maruti Suzuki', units: [4545, 2622] }, { maker: 'Mahindra & Mahindra', units: [1515, 997] }],
       home: [1515, 997], homeSharePercent: [13.7, 13.5], homeChangePercent: [null, -34.2],
       dealers: [{ dealer: 'Dealer A', units: [179, 204], sharePercent: [11.8, 20.5] }], dealerships: [392, 522], dealershipsSharePercent: [25.9, 52.4] }] },
+  growth: {
+    year: '2026', lastYear: '2025', months: ['2026-10', '2026-11'], through: '2026-11', monthToDate: '2026-12',
+    segments: [{
+      segment: 'PV', label: 'Cars and SUVs', totalLabel: 'The car makers listed',
+      market: [11188, 8232], marketLastYear: [11429, 7405], marketYoyPercent: [-2.1, 11.2],
+      home: [1515, 1071], homeLastYear: [1532, 1167], homeYoyPercent: [-1.1, -8.2],
+      sharePercent: [13.5, 13.0], shareLastYearPercent: [13.4, 15.8], sharePoints: [0.1, -2.8],
+      ytd: { market: 86889, marketLastYear: 73277, marketYoyPercent: 18.6, home: 12377, homeLastYear: 10114, homeYoyPercent: 22.4,
+        sharePercent: 14.2, shareLastYearPercent: 13.8, sharePoints: 0.4 },
+      recent: { months: ['2026-09', '2026-10', '2026-11'], market: 27483, marketLastYear: 25161, marketYoyPercent: 9.2, home: 3732, homeLastYear: 3743,
+        homeYoyPercent: -0.3, sharePercent: 13.6, shareLastYearPercent: 14.9, sharePoints: -1.3 },
+      makers: [{ maker: 'Tata Motors', home: false, units: 14444, lastYear: 10945, yoyPercent: 32.0, sharePercent: 16.6, sharePoints: 1.7 },
+        { maker: 'Mahindra & Mahindra', home: true, units: 12377, lastYear: 10114, yoyPercent: 22.4, sharePercent: 14.2, sharePoints: 0.4 }],
+      electric: { units: 1317, lastYear: 552, yoyPercent: 138.6 },
+    }],
+    dealers: [{
+      dealer: 'Dealer A', months: ['2026-10', '2026-11', '2026-12'], units: [558, 497, 121], segments: [{ segment: 'PV', units: [330, 298, 70] }],
+      verigence: [349, 497, 102], register: [558, 495, 121], fromRegister: [true, false, true], measured: [true, true, false],
+      homeUnits: [2665, 1988, 467], sharePercent: [20.9, 25.0, null],
+      changes: [{ from: '2026-10', to: '2026-11', units: [558, 497], dealerPercent: -10.9, homePercent: -25.4, marketPercent: -24.9,
+        marketEffect: -27.1, homeShareEffect: -0.7, ownShareEffect: 16.9 }],
+      monthToDate: { month: '2026-12', throughDay: 7, units: 121, previousMonth: '2026-11', previousSameDays: 174 },
+    }],
+    all: null,
+  },
+  territory: {
+    year: '2026', month: '2026-11', months: ['2026-10', '2026-11'], homeMaker: 'Mahindra & Mahindra',
+    state: { pv: { market: 86889, home: 12377, sharePercent: 14.2, homeLastYear: 10114, homeYoyPercent: 22.4, marketYoyPercent: 18.6,
+      shareLastYearPercent: 13.8, sharePoints: 0.4, monthMarket: 8232, monthHome: 1071 },
+    cv: { market: 21185, home: 9185, sharePercent: 43.4, homeLastYear: 7955, homeYoyPercent: 15.5, marketYoyPercent: 14.4,
+      shareLastYearPercent: 43.0, sharePoints: 0.4, monthMarket: 2010, monthHome: 917 } },
+    districts: [{
+      district: 'Cuttack', offices: ['Kataka'],
+      pv: { market: 11106, home: 1494, sharePercent: 13.5, homeLastYear: 1546, homeYoyPercent: -3.4, marketYoyPercent: 5.3,
+        shareLastYearPercent: 14.7, sharePoints: -1.2, monthMarket: 911, monthHome: 130 },
+      cv: { market: 2039, home: 696, sharePercent: 34.1, homeLastYear: 772, homeYoyPercent: -9.8, marketYoyPercent: 2.5,
+        shareLastYearPercent: 36.4, sharePoints: -2.3, monthMarket: 168, monthHome: 67 },
+    }],
+  },
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
 };
 
@@ -135,6 +179,54 @@ const outreach: OutreachInsight = {
   dealerNames: ['Dealer A'], districts: [], pins: [], sources: [], enquiryTypes: [], purchaseTypes: [], financeBy: [], fuels: [],
   map: { boundaries: [], cells: [], localities: {}, outlets: [], offMap: 0 },
   kycMap: { cells: [], localities: {}, offMap: 0, placed: 1480, noFile: 651, noPin: 120 },
+};
+
+const noCuts = { dealers: [], models: [], categories: [], customerTypes: [], priceBands: [], months: [], districts: [], consultants: [] };
+const insured = (over: Partial<InsuranceBlock> = {}): InsuranceBlock => ({
+  deals: 1944, inhouse: 1302, inhousePercent: 67, outside: 642, noPolicy: 31, inhousePremium: 62_000_000, typicalInhousePremium: 40555,
+  typicalOutsidePremium: 28072, inhouseRate: 3.76, outsideRate: 2.59, lostPremium: 33_087_217, expectedPercent: 67, gapPolicies: 0, ...over,
+});
+const insurance: DeliveredInsuranceInsight = {
+  ...envelope('insurance'), ...noCuts,
+  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8, coversReadInhouse: 1250, coversReadOutside: 407 },
+  network: insured(),
+  outlets: [{ key: 'o', label: 'Dealer A - Commercial', parent: 'Dealer A', thin: false, ...insured({ deals: 98, inhouse: 34, inhousePercent: 34.7, expectedPercent: 56, gapPolicies: -21, outside: 64, lostPremium: 1_900_000 }) }],
+  channels: [], insurers: [{ insurer: 'Oriental Insurance', inhouse: 15, outside: 137, premium: 4_000_000 }],
+  covers: [{ cover: 'Engine protect', inhousePercent: 47.8, outsidePercent: 32.7 }],
+  statementCheck: { compared: 1257, equal: 1111, statementHigher: 102, statementHigherAmount: 412_000, typicalHigher: 3335, statementLower: 44 },
+};
+
+const fitted = (over: Partial<AccessoriesBlock> = {}): AccessoriesBlock => ({
+  deals: 1944, takers: 1455, attachPercent: 74.8, none: 489, amount: 32_600_000, perDelivery: 16770, typicalOfTakers: 12100, percentOfPrice: 0.86,
+  expectedPerDelivery: 16770, gap: 0, coveredByDiscount: 720, coveredByDiscountPercent: 49.5, ...over,
+});
+const accessories: AccessoriesInsight = {
+  ...envelope('accessories'), ...noCuts,
+  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8 },
+  network: fitted(),
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, ...fitted({ deals: 157, perDelivery: 11062, expectedPerDelivery: 17400, gap: -995_000 }) }],
+  valueBands: [{ band: 'None', deals: 489 }, { band: '₹5,000–15,000', deals: 591 }],
+  discount: { withAccessories: { deals: 1455, perCar: 23814 }, withoutAccessories: { deals: 489, perCar: 15327 }, kitDiscountDeals: 152, kitDiscount: 780_000 },
+  invoices: { takers: 1455, withInvoice: 1302, chargedNoInvoice: 153, invoiceNoCharge: 150, compared: 1297, agree: 1087, statementHigher: 101, invoiceHigher: 111 },
+  items: { journeysWithInvoice: 1460, lines: 7300, units: 7600, value: 30_000_000, itemsSeen: 825, topModels: ['SUV'],
+    items: [{ label: 'RAIN VISOR SET', lines: 329, units: 329, value: 434_656, journeys: 329, dealers: { 'Dealer A': 329 }, models: { SUV: 200 } }] },
+};
+
+const buyer = (over: Partial<BuyerProfile> = {}): BuyerProfile => ({
+  deliveries: 1392, sharePercent: 100, typicalAge: 37, passengerPercent: 62, commercialPercent: 34, electricPercent: 7, typicalExShowroom: 1_085_000,
+  statementDeals: 1350, financedPercent: 90.5, inhouseInsurancePercent: 69.9, accessoriesPerDelivery: 17188, extendedWarrantyPercent: 12.5,
+  discountPerCar: 21500, topModels: [{ model: 'Pick-up', deliveries: 463 }], ...over,
+});
+const bands = { '18–25': 16, '26–35': 93, '36–45': 77, '46–55': 30, '56 and above': 34 };
+const buyers: BuyersInsight = {
+  ...envelope('buyers'),
+  basis: { deliveries: 1993, individuals: 1438, notIndividuals: 555, withAge: 1392, withoutAge: 46, withGender: 1300, thinBelow: 10 },
+  ageGroups: Object.keys(bands), network: buyer(),
+  groups: Object.entries(bands).map(([group, deliveries]) => ({ group, ...buyer({ deliveries, sharePercent: Math.round((deliveries / 250) * 100), accessoriesPerDelivery: group === '56 and above' ? 27341 : 15000 }) })),
+  models: [{ key: 'SUV', label: 'SUV', parent: 'PV', thin: false, deliveries: 250, typicalAge: 38, bands, under36Percent: 43.6, over45Percent: 25.6, femalePercent: 21 }],
+  categories: [], dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deliveries: 250, typicalAge: 38, bands, under36Percent: 43.6, over45Percent: 25.6, femalePercent: 21 }],
+  outlets: [],
+  genders: [{ gender: 'Men', ...buyer({ deliveries: 1040 }) }, { gender: 'Women', ...buyer({ deliveries: 260, typicalAge: 35 }) }],
 };
 
 describe('the Dealer principal reports render what the server sent', () => {
@@ -160,6 +252,7 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('67%');
     expect(text).toContain('₹57,374');
     expect(text).toContain('32 deliveries have no statement yet');
+    expect(text).not.toMatch(/\bPC\b|confirmed by/);    // one uniform answer: never who or what decided it
   });
 
   it('discount: Outscope set against Inscope', () => {
@@ -176,6 +269,9 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('Asha Rout');
     expect(text).toContain('1.42');
     expect(text).toContain('348 more names have fewer than 5 deliveries each');
+    expect(text).toContain('Who delivers the most');
+    expect(text).toContain('Scorecard');
+    expect(text).toContain('₹58,300');                  // charged with the car per delivery, in the table
   });
 
   it('stock age: who sells older stock, and the oldest vehicles', () => {
@@ -185,6 +281,35 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('₹36,939');
     expect(text).toContain('DLA-TW-261101-004');
     expect(text).toContain('507 days');
+  });
+
+  it('insurance: what goes outside, what it costs, and the outlet against its model mix', () => {
+    const text = words(render(<InsuranceReport data={insurance} />));
+    expect(text).toContain('Premium not written in-house');
+    expect(text).toContain('₹3.31 crore');
+    expect(text).toContain('3.76% / 2.59%');
+    expect(text).toContain('outside is 31% cheaper');
+    expect(text).toContain('−21');                      // the outlet's gap, in policies
+    expect(text).toContain('on 102 it is higher');
+    expect(text).not.toMatch(/\bPC\b|confirmed by/);
+  });
+
+  it('accessories: rupees per delivery against the same models, and the invoice check', () => {
+    const text = words(render(<AccessoriesReport data={accessories} />));
+    expect(text).toContain('₹16,770');
+    expect(text).toContain('Covered by discount');
+    expect(text).toContain('−₹9.95 lakh');               // the outlet below what its models bring
+    expect(text).toContain('153 statements charge accessories with no accessory invoice on file');
+    expect(text).toContain('RAIN VISOR SET');
+  });
+
+  it('buyers: age groups by model and what each takes', () => {
+    const text = words(render(<BuyersReport data={buyers} />));
+    expect(text).toContain('Age groups by model');
+    expect(text).toContain('37 yrs');
+    expect(text).toContain('56 and above');
+    expect(text).toContain('₹27,341');
+    expect(text).toContain('555 Corporate / Company');
   });
 
   it('customer outreach: the map can place the bookings by the DMS PIN or the KYC PIN', () => {
@@ -207,5 +332,28 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('1,515');
     expect(text).toContain('25.9%');
     expect(text).toContain('179 · 11.8%');
+  });
+
+  it('market: growth on last year, the dealership inside the maker, and the districts', () => {
+    const text = words(render(<MarketReport data={market} />));
+    expect(text).toContain('Odisha car market, Oct to Nov 2026');
+    expect(text).toContain('+18.6%');                              // the state market, year to date
+    expect(text).toContain('share 14.2%, +0.4 pt on last year');   // the maker inside it
+    expect(text).toContain('who gained share and who lost it');
+    expect(text).toContain('DMS delivery register');               // the fuller record is explained
+    expect(text).toContain('558 to 497');
+    expect(text).toContain('+16.9 pt');                            // from its own share of the maker
+    expect(text).toContain('Dealer A 121 on Dec 1 to 7, against 174 on the same days of Nov 2026');
+    expect(text).toContain('District by district');
+    expect(text).toContain('Kataka');                              // the office the district's figure is of
+    expect(text).toContain('−1.2 pt');
+    expect(text).toContain('often the office beside the dealership');
+  });
+
+  it('market: without the state file the growth and district sections are left out', () => {
+    const text = words(render(<MarketReport data={{ ...market, growth: null, territory: null }} />));
+    expect(text).not.toContain('District by district');
+    expect(text).not.toContain('who gained share');
+    expect(text).toContain('Mahindra & Mahindra PV retail, all India');
   });
 });

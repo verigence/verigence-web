@@ -50,6 +50,8 @@ describe('the Analytics reports render what the server sent', () => {
 
   it('insurance names the agents the outside policies went through', () => {
     const text = words(render(<InsuranceReport data={insurance} />));
+    // Insurance is shown one way (in-house, outside, no policy): never who or what decided it.
+    expect(text).not.toMatch(/\bPC\b|[Cc]onfirmed|dealer's code on the policy/);
     expect(text).toContain('Codes PS0000041087, PS000041087');
     expect(text).toContain('Premium going outside, by agent');
     expect(text).toContain('Add-on covers');

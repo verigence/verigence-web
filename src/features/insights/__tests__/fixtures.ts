@@ -159,10 +159,10 @@ export const discounts: DiscountInsight = {
       givenPercent: 3.3, perDeal: 52_818, typicalDiscount: 55_000, verdicts: verdicts(227_567, 1_032_999, 787_990, 0) },
   ],
   outliers: [
-    { journeyId: 'j-1', reference: 'MO-000123', customer: 'A Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur', pc: 'A PC',
+    { journeyId: 'j-1', reference: 'MO-000123', customer: 'A Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur',
       model: 'NEW SCORPIO N', variant: 'Z8 L', bookingDate: '2026-10-12', exShowroom: 2_100_000, given: 765_000, percent: 36.4,
       lines: [{ key: 'CORPORATE_PRIVILEGE', label: 'Corporate discount', amount: 765_000 }], verdicts: ['ENTITLEMENT_UNKNOWN'] },
-    { journeyId: 'j-2', reference: 'MO-000456', customer: 'B Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'B PC',
+    { journeyId: 'j-2', reference: 'MO-000456', customer: 'B Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
       model: 'THAR ROXX', variant: null, bookingDate: '2026-10-20', exShowroom: 91_361_999, given: 800_000, percent: null,
       lines: [{ key: 'EXCHANGE_BONUS', label: 'Exchange bonus', amount: 730_000 }, { key: 'CASH_DISCOUNT', label: 'Consumer offer / scheme discount', amount: 70_000 }],
       verdicts: [] },
@@ -278,12 +278,12 @@ export const payments: PaymentsInsight = {
   outlets: [{ key: 'o-cda', label: 'Utkal Mahindra - CDA', parent: 'Utkal Mahindra', ...pay(114, 80_000_000, 6.3) }],
   cashAboveLimit: [],
   cashAroundLimit: [
-    { journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'A PC',
+    { journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
       amount: 200_000, band: 'AT', date: '2026-10-14', receiptNumber: 'R-77' },
-    { journeyId: 'j-9', reference: 'MO-778', customer: 'G Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur', pc: 'B PC',
+    { journeyId: 'j-9', reference: 'MO-778', customer: 'G Customer', dealer: 'Aditya Motors', outlet: 'Aditya Motors - Jajpur',
       amount: 199_000, band: 'NEAR', date: '2026-10-20', receiptNumber: 'R-90' },
   ],
-  cashAboveLimitInAll: [{ journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA', pc: 'A PC',
+  cashAboveLimitInAll: [{ journeyId: 'j-8', reference: 'MO-777', customer: 'F Customer', dealer: 'Utkal Mahindra', outlet: 'Utkal Mahindra - CDA',
     cashTotal: 310_000, cashReceipts: 2, largestReceipt: 260_000 }],
 };
 

@@ -46,7 +46,6 @@ export interface JourneyRef {
   customer?: string | null;
   dealer?: string;
   outlet?: string;
-  pc?: string | null;
 }
 
 // --------------------------------------------------------------------------- sales

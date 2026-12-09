@@ -37,12 +37,21 @@ type Geo = Awaited<ReturnType<typeof inflateGeoJson>>;
 /** Where the customers live, on the map: by PIN code or district, coloured by the
  *  dealership (or, within one dealership, the outlet) with the most customers there, or
  *  shaded by how many deals there took a product. Outlets are drawn at their own PIN code. */
-export default function CustomerMap({ data, products, thinBelow }: { data: CustomerMapData; products: ProductInfo[]; thinBelow: number }) {
+/** The counts a map offers. Sales analytics counts bookings and deliveries; the Dealer principal
+ *  outreach map is of one kind of row at a time (deliveries, or DMS bookings with their invoiced part). */
+export interface MapCount { value: 'journeys' | 'delivered'; label: string }
+const BOTH_COUNTS: MapCount[] = [{ value: 'journeys', label: 'Bookings' }, { value: 'delivered', label: 'Deliveries' }];
+
+export default function CustomerMap({ data, products, thinBelow, counts = BOTH_COUNTS }: {
+  data: CustomerMapData; products: ProductInfo[]; thinBelow: number; counts?: MapCount[];
+}) {
   const tenantId = useProjectContextStore((state) => state.selectedProject?.tenantId);
   const accessToken = useSessionStore((state) => state.accessToken);
   const chart = useRef<ReactECharts | null>(null);
   const [view, setView] = useState<MapView>('DISTRICT');
-  const [measure, setMeasure] = useState<string>('journeys');
+  const [picked, setMeasure] = useState<string>(counts[0].value);
+  // The measure stays one the map offers when the counts change (deliveries to bookings and back).
+  const measure = counts.some((item) => item.value === picked) || products.some((item) => item.key === picked) ? picked : counts[0].value;
   const [model, setModel] = useState('');
   const [outletNames, setOutletNames] = useState(true);
 
@@ -86,7 +95,7 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
   const byKey = useMemo(() => new Map(areas.map((area) => [area.key, area])), [areas]);
   const counting = isCount(measure);
   const product = products.find((item) => item.key === measure);
-  const measureName = measure === 'journeys' ? 'Bookings' : measure === 'delivered' ? 'Deliveries' : product?.label ?? measure;
+  const measureName = counts.find((item) => item.value === measure)?.label ?? product?.label ?? measure;
   const sellerName = (name: string) => (by === 'outlet' ? shortOutlet(name, [...dealers][0] ?? undefined) : name);
 
   const drawn = useMemo(() => {
@@ -141,7 +150,8 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
           .map(([seller, n]) => `<span style="display:inline-block;width:8px;height:8px;margin-right:6px;background:${colourOf(seller)}"></span>${esc(sellerName(seller))}: ${count(n)}`)
           .join('<br/>');
         const taken = counting ? '' : `${esc(measureName)}: <strong>${percent(area.value, 0)}</strong> · ${count(area.taken)} of ${count(area.deals)} deals${area.deals < thinBelow ? ' (few deals)' : ''}<br/>`;
-        return `<strong>${title}</strong><br/>${place}${taken}Bookings: ${count(area.journeys)} · Deliveries: ${count(area.delivered)}<br/>${split}`;
+        const tally = counts.map((item) => `${esc(item.label)}: ${count(item.value === 'journeys' ? area.journeys : area.delivered)}`).join(' · ');
+        return `<strong>${title}</strong><br/>${place}${taken}${tally}<br/>${split}`;
       },
     },
     geo: {
@@ -183,7 +193,7 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
         labelLayout: { hideOverlap: true },
       },
     ],
-  }), [byKey, colourOf, counting, data.localities, mapName, measureName, onMap, outletPoints, thinBelow, view, outletNames]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [byKey, colourOf, counting, counts, data.localities, mapName, measureName, onMap, outletPoints, thinBelow, view, outletNames]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dealer split of the busiest areas: one stacked bar per area, a segment per seller.
   const top = (counting ? onMap : [...onMap].sort((a, b) => b.journeys - a.journeys)).slice(0, 10);
@@ -214,10 +224,12 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
   const reset = () => chart.current?.getEchartsInstance().dispatchAction({ type: 'restore' });
   const download = () => downloadCsv(
     `customers-by-${view === 'PIN' ? 'pin-code' : 'district'}`,
-    [view === 'PIN' ? 'PIN code' : 'District', 'District', 'Localities', by === 'dealer' ? 'Dealership' : 'Outlet', 'Customers', 'Area bookings', 'Area deliveries',
+    [view === 'PIN' ? 'PIN code' : 'District', 'District', 'Localities', by === 'dealer' ? 'Dealership' : 'Outlet', 'Customers',
+      ...counts.map((item) => `Area ${item.label.toLowerCase()}`),
       'Area deals with a statement', ...(counting ? [] : [`${measureName} taken`, `${measureName} %`])],
     areas.flatMap((area: MapArea) => [...area.sellers.entries()].map(([seller, n]) => [
-      area.key, area.district, (data.localities[area.key] ?? []).join(' | '), seller, n, area.journeys, area.delivered, area.deals,
+      area.key, area.district, (data.localities[area.key] ?? []).join(' | '), seller, n,
+      ...counts.map((item) => (item.value === 'journeys' ? area.journeys : area.delivered)), area.deals,
       ...(counting ? [] : [area.taken, area.value]),
     ])),
   );
@@ -245,12 +257,13 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
           <label htmlFor="ins-map-measure">Show</label>
           <select id="ins-map-measure" value={measure} onChange={(event) => setMeasure(event.target.value)}>
             <optgroup label="Who sells where">
-              <option value="journeys">Bookings</option>
-              <option value="delivered">Deliveries</option>
+              {counts.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </optgroup>
-            <optgroup label="Product penetration">
-              {products.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-            </optgroup>
+            {products.length ? (
+              <optgroup label="Product penetration">
+                {products.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+              </optgroup>
+            ) : null}
           </select>
         </div>
         <div className="ins-field">
@@ -313,7 +326,7 @@ export default function CustomerMap({ data, products, thinBelow }: { data: Custo
       </div>
       {data.offMap || outside.length ? (
         <p className="ins-map__note">
-          {data.offMap ? `${count(data.offMap)} bookings carry a PIN code outside the map (another state, or misread). ` : ''}
+          {data.offMap ? `${count(data.offMap)} ${counts[0].label.toLowerCase()} carry a PIN code outside the map (another state, or misread). ` : ''}
           {outside.length ? `Not drawn: ${outside.slice(0, 8).map((area) => `${area.key} (${count(area.journeys)})`).join(', ')}${outside.length > 8 ? '…' : ''}.` : ''}
         </p>
       ) : null}

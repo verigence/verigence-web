@@ -53,7 +53,6 @@ export interface JourneyRef {
 export interface SalesBlock {
   journeys: number;
   sharePercent: number | null;
-  deliveryStarted: number;
   delivered: number;
   statementDeals: number;
   billedDeals: number;

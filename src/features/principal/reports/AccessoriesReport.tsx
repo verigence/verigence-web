@@ -4,7 +4,7 @@ import { barOption, TONE, topBy } from '../../insights/charts/chartOptions';
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, percent, rupees, rupeesShort, shortOutlet } from '../../insights/insightFormat';
 import { CellBar, DataTable, GroupName, Section, Switcher, Tiles, type Column } from '../../insights/InsightParts';
-import type { AccessoriesInsight, AccessoriesRow } from '../../../services/audit-core/uc03PrincipalInsights';
+import type { AccessoriesInsight, AccessoriesRow, AccessoryDrillItem } from '../../../services/audit-core/uc03PrincipalInsights';
 
 const GROUPS = [
   { value: 'outlets', label: 'Outlet' },
@@ -19,6 +19,11 @@ const NAME: Record<Group, string> = {
   outlets: 'Outlet', dealers: 'Dealership', models: 'Model', customerTypes: 'Customer type', priceBands: 'Price band', consultants: 'Sales consultant',
 };
 type Item = AccessoriesInsight['items']['items'][number];
+const DRILLS = [
+  { value: 'models', label: 'A model' },
+  { value: 'dealers', label: 'A dealership' },
+] as const;
+type Drill = (typeof DRILLS)[number]['value'];
 const gap = (value: number | null) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${rupeesShort(Math.abs(value))}`);
 
 /** Accessories on deliveries: who sells them, how much against the same models elsewhere, and what is fitted. */
@@ -32,6 +37,26 @@ export default function AccessoriesReport({ data }: { data: AccessoriesInsight }
   const behind = [...data.outlets].filter((row) => (row.gap ?? 0) < 0).sort((a, b) => (a.gap ?? 0) - (b.gap ?? 0)).slice(0, 12);
   const items = topBy(data.items.items, (item) => item.journeys, 18);
   const mostPer = Math.max(...rows.map((row) => row.perDelivery ?? 0), 1);
+
+  // The drill-down: one model, or one dealership, and what its deliveries were fitted with.
+  const [drillBy, setDrillBy] = useState<Drill>('models');
+  const [drillKey, setDrillKey] = useState('');
+  const drillGroups = data.drill?.[drillBy] ?? [];
+  const drilled = drillGroups.find((entry) => entry.key === drillKey) ?? drillGroups[0];
+  const drillItems = drilled?.items ?? [];
+  // The parts the fit rate is split by: a model's dealerships, or a dealership's busiest models.
+  const parts = [...new Set(drillItems.flatMap((item) => Object.keys(item.split)))]
+    .sort((a, b) => (drillBy === 'models' ? a.localeCompare(b) : 0)).slice(0, drillBy === 'models' ? 6 : 5);
+  const drillColumns: Column<AccessoryDrillItem>[] = [
+    { key: 'label', label: 'Item', value: (item) => item.label },
+    { key: 'fitPercent', label: 'Fitted on', numeric: true, value: (item) => item.fitPercent,
+      render: (item) => <CellBar value={item.fitPercent} max={100} display={`${percent(item.fitPercent)} · ${count(item.deliveries)}`} /> },
+    { key: 'units', label: 'Units', numeric: true, value: (item) => item.units, render: (item) => count(item.units) },
+    { key: 'perUnit', label: 'Per unit', numeric: true, value: (item) => item.perUnit, render: (item) => rupees(item.perUnit) },
+    { key: 'value', label: 'Billed', numeric: true, value: (item) => item.value, render: (item) => rupees(item.value) },
+    ...parts.map((part): Column<AccessoryDrillItem> => ({
+      key: `part-${part}`, label: part, numeric: true, value: (item) => item.split[part] ?? null, render: (item) => percent(item.split[part] ?? null) })),
+  ];
 
   const columns: Column<AccessoriesRow>[] = [
     { key: 'label', label: NAME[group], value: (row) => row.label,
@@ -119,6 +144,31 @@ export default function AccessoriesReport({ data }: { data: AccessoriesInsight }
                  horizontal: true, labels: true, labelWidth: 320, categories: items.map((item) => item.label),
                  series: [{ name: 'Deliveries fitted', data: items.map((item) => item.journeys), color: TONE.primary }],
                }) : null} />
+      </Section>
+
+      <Section title="Drill down: what goes on each model, and at each dealership"
+               description={drilled
+                 ? `${drilled.label}: ${count(drilled.deliveries)} deliveries with an accessory invoice on file, ${count(drilled.itemsSeen)} different items, ${rupeesShort(drilled.value)} billed. Fitted on is the share of those deliveries; the columns after Billed are the same share ${drillBy === 'models' ? 'at each dealership' : 'on each model'}.`
+                 : 'Pick a model or a dealership to see the items its deliveries were fitted with.'}
+               actions={(
+                 <div className="ins-drill">
+                   <Switcher label="Drill down by" options={DRILLS} value={drillBy} onChange={(next) => { setDrillBy(next); setDrillKey(''); }} />
+                   <div className="ins-field">
+                     <label htmlFor="acc-drill" className="ins-visually-hidden">{drillBy === 'models' ? 'Model' : 'Dealership'}</label>
+                     <select id="acc-drill" value={drilled?.key ?? ''} onChange={(event) => setDrillKey(event.target.value)}>
+                       {drillGroups.map((entry) => <option key={entry.key} value={entry.key}>{`${entry.label} (${count(entry.deliveries)})`}</option>)}
+                     </select>
+                   </div>
+                 </div>
+               )}>
+        <Chart label={`Items fitted on ${drilled?.label ?? 'the selection'}`} height={barsHeight(drillItems.length)} empty="No accessory invoice is on file for these deliveries."
+               option={drillItems.length ? barOption({
+                 horizontal: true, labels: true, labelWidth: 320, max: 100, format: (value) => `${value}%`, categories: drillItems.map((item) => item.label),
+                 series: [{ name: 'Share of its deliveries fitted with the item', data: drillItems.map((item) => item.fitPercent), color: TONE.primary }],
+               }) : null} />
+        <DataTable columns={drillColumns} rows={drillItems} rowKey={(item) => item.label} sort={{ key: 'fitPercent', direction: 'desc' }}
+                   csvName={`accessory-items-${drillBy === 'models' ? 'model' : 'dealership'}-${(drilled?.label ?? 'all').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                   caption={`Accessory items on ${drilled?.label ?? 'the selection'}`} empty="No accessory invoice is on file for these deliveries." />
       </Section>
 
       <Section title={`By ${NAME[group].toLowerCase()}`}

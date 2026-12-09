@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import { barOption, TONE, topBy } from '../../insights/charts/chartOptions';
+import { barOption, SERIES, TONE, topBy } from '../../insights/charts/chartOptions';
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, monthLabel, percent, rupees, rupeesShort, shortOutlet, signed } from '../../insights/insightFormat';
 import { CellBar, DataTable, GroupName, Section, Switcher, Tiles, type Column } from '../../insights/InsightParts';
-import type { DeliveredInsuranceInsight, InsuranceRow } from '../../../services/audit-core/uc03PrincipalInsights';
+import type { DeliveredInsuranceInsight, InsuranceRow, OutsideAgentRow } from '../../../services/audit-core/uc03PrincipalInsights';
 
 const GROUPS = [
   { value: 'outlets', label: 'Outlet' },
@@ -35,6 +35,25 @@ export default function InsuranceReport({ data }: { data: DeliveredInsuranceInsi
   const months = data.months.filter((row) => row.key !== '-');
   const mostLost = Math.max(...rows.map((row) => row.lostPremium ?? 0), 1);
   const cheaper = network.inhouseRate && network.outsideRate ? (1 - network.outsideRate / network.inhouseRate) * 100 : null;
+
+  const agents = data.outsideAgents ?? [];
+  const agentDealers = [...new Set(agents.flatMap((row) => Object.keys(row.byDealer)))].sort();
+  const leadingAgents = agents.filter((row) => row.key !== 'none').slice(0, 15);
+  const mostAgentPolicies = Math.max(...agents.map((row) => row.policies), 1);
+  const outsideWithPolicy = agents.reduce((sum, row) => sum + row.policies, 0);
+  const agentColumns: Column<OutsideAgentRow>[] = [
+    { key: 'agent', label: 'Agent on the policy', value: (row) => row.agent,
+      render: (row) => (<><span className="ins-primary">{row.agent}</span>{row.codes.length ? <span className="ins-secondary">Code {row.codes.join(', ')}</span> : null}</>) },
+    { key: 'policies', label: 'Outside policies', numeric: true, value: (row) => row.policies,
+      render: (row) => <CellBar value={row.policies} max={mostAgentPolicies} display={`${count(row.policies)} · ${percent(outsideWithPolicy ? (row.policies / outsideWithPolicy) * 100 : null)}`} tone="b" /> },
+    { key: 'premium', label: 'Premium', numeric: true, value: (row) => row.premium, render: (row) => rupeesShort(row.premium) },
+    { key: 'insurers', label: 'Insurer', value: (row) => row.insurers[0]?.insurer ?? '',
+      render: (row) => row.insurers.slice(0, 2).map((entry) => `${entry.insurer} (${count(entry.policies)})`).join(', ') || '—' },
+    { key: 'outlets', label: 'Outlets', value: (row) => row.outlets[0]?.outlet ?? '',
+      render: (row) => row.outlets.slice(0, 3).map((entry) => `${shortOutlet(entry.outlet, row.dealers[0])} (${count(entry.policies)})`).join(', ') || '—' },
+    ...agentDealers.map((dealer): Column<OutsideAgentRow> => ({
+      key: `dealer-${dealer}`, label: dealer, numeric: true, value: (row) => row.byDealer[dealer] ?? 0, render: (row) => count(row.byDealer[dealer] ?? 0) })),
+  ];
 
   const columns: Column<InsuranceRow>[] = [
     { key: 'label', label: NAME[group], value: (row) => row.label,
@@ -132,6 +151,17 @@ export default function InsuranceReport({ data }: { data: DeliveredInsuranceInsi
                  }) : null} />
         </Section>
       </div>
+
+      <Section title="Outside agents: who took the policies"
+               description="The agent or intermediary printed on each outside policy, most policies first, and whose deliveries they were on. An agent who keeps appearing at one dealership or outlet is a standing arrangement, not a customer's own choice.">
+        <Chart label="Outside policies by agent and dealership" height={barsHeight(leadingAgents.length, true)} empty="No outside policy names an agent in this period."
+               option={leadingAgents.length ? barOption({
+                 horizontal: true, stacked: true, labelWidth: 240, categories: leadingAgents.map((row) => row.agent),
+                 series: agentDealers.map((dealer, index) => ({ name: dealer, color: SERIES[index % SERIES.length], data: leadingAgents.map((row) => row.byDealer[dealer] ?? 0) })),
+               }) : null} />
+        <DataTable columns={agentColumns} rows={agents} rowKey={(row) => row.key} sort={{ key: 'policies', direction: 'desc' }} pageSize={15}
+                   csvName="insurance-outside-agents" caption="Outside agents on these deliveries" empty="No outside policy is on file in this period." />
+      </Section>
 
       <Section title={`By ${NAME[group].toLowerCase()}`}
                description="Gap is in-house policies above (+) or below (−) what the group's own model mix brings across the network."

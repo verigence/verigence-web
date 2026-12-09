@@ -10,7 +10,7 @@ import { useSessionStore } from '../../store/sessionStore';
  *
  * GET /p2/v1/tenants/{tenantId}/principal-insights/{report}?dealer_id=&outlet_id=&from=&to=
  */
-export const PRINCIPAL_REPORTS = ['deliveries', 'products', 'insurance', 'accessories', 'discount', 'consultants', 'buyers', 'stock', 'outreach', 'market'] as const;
+export const PRINCIPAL_REPORTS = ['deliveries', 'products', 'addons', 'insurance', 'accessories', 'discount', 'consultants', 'buyers', 'stock', 'outreach', 'market'] as const;
 export type PrincipalReport = (typeof PRINCIPAL_REPORTS)[number];
 
 export type PrincipalEnvelope = Omit<InsightEnvelope, 'report'> & { report: PrincipalReport };
@@ -104,7 +104,21 @@ export interface DeliveredInsuranceInsight extends PrincipalEnvelope, Cuts<Insur
   insurers: { insurer: string; inhouse: number; outside: number; premium: number | null }[];
   covers: { cover: string; inhousePercent: number | null; outsidePercent: number | null }[];
   statementCheck: { compared: number; equal: number; statementHigher: number; statementHigherAmount: number | null; typicalHigher: number | null; statementLower: number };
+  /** Who took the outside policies: the agent or code printed on each, most policies first. */
+  outsideAgents: OutsideAgentRow[];
 }
+export interface OutsideAgentRow {
+  key: string; agent: string; code: string | null; codes: string[]; policies: number; premium: number | null;
+  dealers: string[]; byDealer: Record<string, number>;
+  outlets: { outlet: string; policies: number }[]; insurers: { insurer: string; policies: number }[];
+}
+
+export interface AccessoryDrillItem {
+  label: string; deliveries: number; fitPercent: number | null; units: number; value: number; perUnit: number | null;
+  /** The fit rate inside each part of the group: a model's dealerships, or a dealership's models. */
+  split: Record<string, number | null>;
+}
+export interface AccessoryDrillGroup { key: string; label: string; deliveries: number; itemsSeen: number; value: number; items: AccessoryDrillItem[] }
 
 export interface AccessoriesBlock {
   deals: number;
@@ -134,6 +148,8 @@ export interface AccessoriesInsight extends PrincipalEnvelope, Cuts<AccessoriesR
   invoices: { takers: number; withInvoice: number; chargedNoInvoice: number; invoiceNoCharge: number; compared: number; agree: number; statementHigher: number; invoiceHigher: number };
   items: { journeysWithInvoice: number; lines: number; units: number; value: number; itemsSeen: number; topModels: string[];
     items: { label: string; lines: number; units: number; value: number; journeys: number; dealers: Record<string, number>; models: Record<string, number> }[] };
+  /** One model, or one dealership, at a time: what its deliveries with an accessory invoice were fitted with. */
+  drill: { deliveriesWithInvoice: number; models: AccessoryDrillGroup[]; dealers: AccessoryDrillGroup[] };
 }
 
 // --------------------------------------------------------------------------- who buys what
@@ -312,9 +328,11 @@ export interface OutreachPinRow {
   localities: string[];
   byDealer: Record<string, number>;
 }
-export interface OutreachInsight extends PrincipalEnvelope {
+/** One outreach view: of the DMS bookings, or of the deliveries (the same shape, read the same way).
+ *  `bookings` is the count of the view's rows: bookings in the one, deliveries in the other. */
+export interface OutreachView {
   basis: {
-    bookings: number; invoiced: number; cancelled: number; inVerigence: number; withPin: number; pinOnMap: number;
+    bookings: number; invoiced: number; cancelled: number; inVerigence: number; inDms: number; withPin: number; pinOnMap: number;
     withDistrict: number; pins: number; districts: number; firstBooking: string | null; lastBooking: string | null;
     dumpUpTo: string | null; kycCompared: number; kycSamePin: number; kycSameDistrict: number; thinBelow: number;
   };
@@ -327,8 +345,36 @@ export interface OutreachInsight extends PrincipalEnvelope {
   financeBy: OutreachSplitRow[];
   fuels: OutreachSplitRow[];
   map: CustomerMapData;
-  /** The same bookings placed by the PIN on the KYC papers of their Verigence file (boundaries and outlets are `map`'s). */
-  kycMap?: Pick<CustomerMapData, 'cells' | 'localities' | 'offMap'> & { placed: number; noFile: number; noPin: number };
+  /** The same rows placed by the PIN on the KYC papers of their Verigence file (boundaries and outlets are `map`'s). */
+  kycMap?: Pick<CustomerMapData, 'cells' | 'localities' | 'offMap'> & {
+    placed: number; noFile: number; noPin: number; districts: OutreachDistrictRow[]; pins: OutreachPinRow[];
+  };
+  notes: string[];
+}
+export interface OutreachInsight extends PrincipalEnvelope, OutreachView {
+  /** The same report of the deliveries every other report counts. */
+  deliveries: OutreachView;
+}
+
+// --------------------------------------------------------------------------- RSA, FASTag, extended warranty
+
+export interface AddonCell {
+  taken: number; percent: number | null; notTaken: number; amount: number; typical: number | null;
+  /** What the group would sell at the network's rate for each of its models; gap is actual minus that, in deliveries. */
+  expectedPercent: number | null; gap: number;
+}
+export type AddonKey = 'rsa' | 'fastag' | 'extendedWarranty';
+export type AddonBlock = { deals: number } & Record<AddonKey, AddonCell>;
+export type AddonRow = AddonBlock & { key: string; label: string; parent: string | null; thin: boolean };
+export interface AddonsInsight extends PrincipalEnvelope, Cuts<AddonRow> {
+  basis: { deliveries: number; statementDeals: number; withoutStatement: number; thinBelow: number; consultantDeals: number };
+  products: { key: AddonKey; label: string }[];
+  network: AddonBlock;
+  /** Selling each product as often as the dealership that sells it most: the extra deliveries, at the typical charge. */
+  reach: {
+    key: AddonKey; bestDealer: string; bestPercent: number; typical: number | null; units: number; amount: number;
+    dealers: { dealer: string; percent: number | null; units: number; amount: number }[];
+  }[];
 }
 
 // --------------------------------------------------------------------------- the market
@@ -413,6 +459,7 @@ export interface TerritoryBlock {
 export interface PrincipalByReport {
   deliveries: DeliveriesInsight;
   products: ProductsInsight;
+  addons: AddonsInsight;
   insurance: DeliveredInsuranceInsight;
   accessories: AccessoriesInsight;
   buyers: BuyersInsight;

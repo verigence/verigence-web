@@ -308,3 +308,8 @@
 /* Customer outreach (2026-11-30): the line beside the DMS PIN / KYC PIN switch. */
 .ins .ins-pinsource { flex: 0 0 auto; min-width: 0; }
 .ins .ins-pinsource__note { flex: 1 1 320px; align-self: center; }
+
+/* The accessories drill-down: the switcher and the picker sit on one line in the card's header. */
+.ins .ins-drill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ins .ins-drill .ins-field { min-width: 200px; }
+.ins .ins-drill select { height: 32px; min-height: 32px; padding-top: 0; padding-bottom: 0; }

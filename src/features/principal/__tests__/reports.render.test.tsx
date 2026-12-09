@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { principalReportFromParam, PRINCIPAL_REPORT_INFO } from '../principalCatalog';
 import AccessoriesReport from '../reports/AccessoriesReport';
+import AddonsReport from '../reports/AddonsReport';
 import BuyersReport from '../reports/BuyersReport';
 import ConsultantsReport from '../reports/ConsultantsReport';
 import InsuranceReport from '../reports/InsuranceReport';
@@ -16,7 +17,7 @@ import ScopeDiscountReport from '../reports/ScopeDiscountReport';
 import StockReport from '../reports/StockReport';
 import { PRINCIPAL_REPORTS } from '../../../services/audit-core/uc03PrincipalInsights';
 import type {
-  AccessoriesBlock, AccessoriesInsight, BuyerProfile, BuyersInsight, DeliveredInsuranceInsight, InsuranceBlock,
+  AccessoriesBlock, AccessoriesInsight, AddonCell, AddonsInsight, BuyerProfile, BuyersInsight, DeliveredInsuranceInsight, InsuranceBlock,
   ConsultantsInsight, DeliveriesInsight, DeliveryBlock, MarketInsight, OutreachInsight, PrincipalEnvelope, ProductsInsight, ScopeBlock,
   ScopeDiscountInsight, StockBlock, StockInsight,
 } from '../../../services/audit-core/uc03PrincipalInsights';
@@ -171,17 +172,48 @@ const market: MarketInsight = {
   sources: [{ month: '2026-10', segment: 'PV', title: 'FADA October retail', url: 'https://example.org/fada-october' }],
 };
 
+const noCuts = { dealers: [], models: [], categories: [], customerTypes: [], priceBands: [], months: [], districts: [], consultants: [] };
+const noSplits = { sources: [], enquiryTypes: [], purchaseTypes: [], financeBy: [], fuels: [] };
+const khordha = (bookings: number) => ({ key: 'khordha', label: 'Khordha', bookings, invoiced: bookings, pins: 40, byDealer: { 'Dealer A': bookings },
+  sharePercent: 20, invoicedPercent: 100, outlets: [] });
 const outreach: OutreachInsight = {
   ...envelope('outreach'),
-  basis: { bookings: 2251, invoiced: 1011, cancelled: 77, inVerigence: 1600, withPin: 2251, pinOnMap: 2240, withDistrict: 2251, pins: 504,
+  basis: { bookings: 2251, invoiced: 1011, cancelled: 77, inVerigence: 1600, inDms: 2251, withPin: 2251, pinOnMap: 2240, withDistrict: 2251, pins: 504,
     districts: 24, firstBooking: '2026-10-01', lastBooking: '2026-11-27', dumpUpTo: '2026-11-28', kycCompared: 971, kycSamePin: 700,
     kycSameDistrict: 803, thinBelow: 10 },
-  dealerNames: ['Dealer A'], districts: [], pins: [], sources: [], enquiryTypes: [], purchaseTypes: [], financeBy: [], fuels: [],
+  dealerNames: ['Dealer A'], districts: [], pins: [], ...noSplits,
   map: { boundaries: [], cells: [], localities: {}, outlets: [], offMap: 0 },
-  kycMap: { cells: [], localities: {}, offMap: 0, placed: 1480, noFile: 651, noPin: 120 },
+  kycMap: { cells: [], localities: {}, offMap: 0, placed: 1480, noFile: 651, noPin: 120, districts: [], pins: [] },
+  notes: ['These are the bookings in the dealerships\' own DMS booking dumps.'],
+  deliveries: {
+    basis: { bookings: 2010, invoiced: 2010, cancelled: 0, inVerigence: 2010, inDms: 564, withPin: 564, pinOnMap: 542, withDistrict: 564, pins: 274,
+      districts: 37, firstBooking: '2026-09-26', lastBooking: '2026-12-08', dumpUpTo: '2026-12-08', kycCompared: 1152, kycSamePin: 805,
+      kycSameDistrict: 940, thinBelow: 10 },
+    dealerNames: ['Dealer A'], districts: [khordha(180)], pins: [], ...noSplits,
+    sources: [{ key: 'Broker', label: 'Broker', bookings: 115, sharePercent: 5.7, invoiced: 115, invoicedPercent: 100, cancelled: 0, byDealer: { 'Dealer A': 115 }, thin: false }],
+    map: { boundaries: [], cells: [], localities: {}, outlets: [], offMap: 0 },
+    kycMap: { cells: [], localities: {}, offMap: 67, placed: 1646, noFile: 0, noPin: 364, districts: [khordha(369)], pins: [] },
+    notes: ['These are the deliveries every other report here counts.'],
+  },
 };
 
-const noCuts = { dealers: [], models: [], categories: [], customerTypes: [], priceBands: [], months: [], districts: [], consultants: [] };
+const sold = (taken: number, percent: number, over: Partial<AddonCell> = {}): AddonCell => ({
+  taken, percent, notTaken: 1960 - taken, amount: taken * 2000, typical: 2021, expectedPercent: percent, gap: 0, ...over });
+const addons: AddonsInsight = {
+  ...envelope('addons'), ...noCuts,
+  basis: { deliveries: 2010, statementDeals: 1960, withoutStatement: 50, thinBelow: 10, consultantDeals: 8 },
+  products: [{ key: 'rsa', label: 'RSA' }, { key: 'fastag', label: 'FASTag' }, { key: 'extendedWarranty', label: 'Extended warranty' }],
+  network: { deals: 1960, rsa: sold(537, 27.4), fastag: sold(448, 22.9, { typical: 600 }), extendedWarranty: sold(240, 12.2, { typical: 17999 }) },
+  dealers: [{ key: 'a', label: 'Dealer A', parent: null, thin: false, deals: 919, rsa: sold(283, 30.8), fastag: sold(17, 1.8, { gap: -185, expectedPercent: 22 }),
+    extendedWarranty: sold(123, 13.4) }],
+  outlets: [{ key: 'o', label: 'Dealer A - Town', parent: 'Dealer A', thin: false, deals: 737, rsa: sold(201, 27.3), fastag: sold(13, 1.8, { gap: -150 }),
+    extendedWarranty: sold(86, 11.7) }],
+  reach: [{ key: 'rsa', bestDealer: 'Dealer A', bestPercent: 30.8, typical: 2021, units: 67, amount: 135_407,
+    dealers: [{ dealer: 'Dealer A', percent: 30.8, units: 0, amount: 0 }, { dealer: 'Dealer B', percent: 18.7, units: 33, amount: 66_693 }] },
+  { key: 'fastag', bestDealer: 'Dealer C', bestPercent: 48, typical: 600, units: 493, amount: 295_800,
+    dealers: [{ dealer: 'Dealer A', percent: 1.8, units: 424, amount: 254_400 }] }],
+};
+
 const insured = (over: Partial<InsuranceBlock> = {}): InsuranceBlock => ({
   deals: 1944, inhouse: 1302, inhousePercent: 67, outside: 642, noPolicy: 31, inhousePremium: 62_000_000, typicalInhousePremium: 40555,
   typicalOutsidePremium: 28072, inhouseRate: 3.76, outsideRate: 2.59, lostPremium: 33_087_217, expectedPercent: 67, gapPolicies: 0, ...over,
@@ -194,6 +226,12 @@ const insurance: DeliveredInsuranceInsight = {
   channels: [], insurers: [{ insurer: 'Oriental Insurance', inhouse: 15, outside: 137, premium: 4_000_000 }],
   covers: [{ cover: 'Engine protect', inhousePercent: 47.8, outsidePercent: 32.7 }],
   statementCheck: { compared: 1257, equal: 1111, statementHigher: 102, statementHigherAmount: 412_000, typicalHigher: 3335, statementLower: 44 },
+  outsideAgents: [
+    { key: 'code:AG101', agent: 'Ramesh Agencies', code: 'AG-101', codes: ['AG-101'], policies: 31, premium: 982_855, dealers: ['Dealer A'],
+      byDealer: { 'Dealer A': 31 }, outlets: [{ outlet: 'Dealer A - Commercial', policies: 31 }], insurers: [{ insurer: 'Oriental Insurance', policies: 31 }] },
+    { key: 'none', agent: 'No agent or code on the policy', code: null, codes: [], policies: 117, premium: 4_329_656, dealers: ['Dealer A'],
+      byDealer: { 'Dealer A': 117 }, outlets: [], insurers: [] },
+  ],
 };
 
 const fitted = (over: Partial<AccessoriesBlock> = {}): AccessoriesBlock => ({
@@ -210,6 +248,13 @@ const accessories: AccessoriesInsight = {
   invoices: { takers: 1455, withInvoice: 1302, chargedNoInvoice: 153, invoiceNoCharge: 150, compared: 1297, agree: 1087, statementHigher: 101, invoiceHigher: 111 },
   items: { journeysWithInvoice: 1460, lines: 7300, units: 7600, value: 30_000_000, itemsSeen: 825, topModels: ['SUV'],
     items: [{ label: 'RAIN VISOR SET', lines: 329, units: 329, value: 434_656, journeys: 329, dealers: { 'Dealer A': 329 }, models: { SUV: 200 } }] },
+  drill: {
+    deliveriesWithInvoice: 1465,
+    models: [{ key: 'SUV', label: 'SUV', deliveries: 199, itemsSeen: 197, value: 5_048_158, items: [
+      { label: 'MUD FLAP SET', deliveries: 143, fitPercent: 71.9, units: 143, value: 140_283, perUnit: 981, split: { 'Dealer A': 79, 'Dealer B': 61.5 } }] }],
+    dealers: [{ key: 'Dealer B', label: 'Dealer B', deliveries: 72, itemsSeen: 254, value: 900_000, items: [
+      { label: 'WELCOME KIT', deliveries: 27, fitPercent: 37.5, units: 27, value: 54_000, perUnit: 2000, split: { SUV: 40 } }] }],
+  },
 };
 
 const buyer = (over: Partial<BuyerProfile> = {}): BuyerProfile => ({
@@ -294,6 +339,24 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).not.toMatch(/\bPC\b|confirmed by/);
   });
 
+  it('insurance: the outside agents are listed with whose deliveries they were on', () => {
+    const text = words(render(<InsuranceReport data={insurance} />));
+    expect(text).toContain('Outside agents: who took the policies');
+    expect(text).toContain('Ramesh Agencies');
+    expect(text).toContain('Code AG-101');
+    expect(text).toContain('No agent or code on the policy');
+    expect(text).not.toMatch(/\bPC\b|confirmed by/);
+  });
+
+  it('accessories: the drill-down lists what one model was fitted with, dealership by dealership', () => {
+    const text = words(render(<AccessoriesReport data={accessories} />));
+    expect(text).toContain('Drill down: what goes on each model, and at each dealership');
+    expect(text).toContain('SUV: 199 deliveries with an accessory invoice on file');
+    expect(text).toContain('MUD FLAP SET');
+    expect(text).toContain('72% · 143');
+    expect(text).toContain('62%');                                 // the same item at Dealer B
+  });
+
   it('accessories: rupees per delivery against the same models, and the invoice check', () => {
     const text = words(render(<AccessoriesReport data={accessories} />));
     expect(text).toContain('₹16,770');
@@ -312,14 +375,34 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('555 Corporate / Company');
   });
 
-  it('customer outreach: the map can place the bookings by the DMS PIN or the KYC PIN', () => {
+  it('customer outreach: it opens on the deliveries every report counts, placed by the KYC PIN or the DMS PIN', () => {
     const text = words(render(<OutreachReport data={outreach} />));
-    expect(text).toContain('Place customers on the map by');
-    expect(text).toContain('DMS PIN');
-    expect(text).toContain('KYC PIN');
-    expect(text).toContain('2,251 of 2,251 DMS bookings carry one');
-    // An older server without the KYC placement: no switch is offered.
-    expect(words(render(<OutreachReport data={{ ...outreach, kycMap: undefined }} />))).not.toContain('Place customers on the map by');
+    expect(text).toContain('Deliveries');
+    expect(text).toContain('Bookings (DMS)');
+    expect(text).toContain('The same 2,010 deliveries the other reports count');
+    expect(text).toContain('Place customers by');
+    expect(text).toContain('1,646 placed');                        // by the KYC PIN
+    expect(text).toContain('364 have no KYC PIN read');
+    expect(text).toContain('With their DMS booking');
+    expect(text).toContain('These are the deliveries every other report here counts.');
+    expect(text).not.toContain('Share invoiced');                  // a delivery has no DMS stage to show
+  });
+
+  it('customer outreach: an older server without the deliveries view shows the DMS bookings', () => {
+    const text = words(render(<OutreachReport data={{ ...outreach, deliveries: undefined as never }} />));
+    expect(text).toContain('Bookings in the DMS');
+    expect(text).toContain('1,011 are at the DMS\'s Invoiced stage, which is not the count of deliveries');
+    expect(text).not.toContain('Bookings (DMS)');                  // no switch without the second view
+  });
+
+  it('RSA, FASTag and warranty: each product on its own, and what matching the best dealership would bill', () => {
+    const text = words(render(<AddonsReport data={addons} />));
+    expect(text).toContain('27.4%');                               // RSA across the network
+    expect(text).toContain('448 of 1,960 deliveries');             // FASTag
+    expect(text).toContain("493 more deliveries at Dealer C's 48.0%");
+    expect(text).toContain('1.8% · 13');                           // a low rate is not rounded away
+    expect(text).toContain('RSA: what matching Dealer A would bill');
+    expect(text).toContain('RSA by outlet, against its model mix');
   });
 
   it('market: the published month beside the dealerships, the current month marked to date', () => {

@@ -8,6 +8,7 @@ import { dateTimeLabel, dayLabel, quickRange, shortOutlet, type QuickRange } fro
 import { Notes } from '../features/insights/InsightParts';
 import { PRINCIPAL_REPORT_INFO, principalReportFromParam } from '../features/principal/principalCatalog';
 import AccessoriesReport from '../features/principal/reports/AccessoriesReport';
+import AddonsReport from '../features/principal/reports/AddonsReport';
 import BuyersReport from '../features/principal/reports/BuyersReport';
 import ConsultantsReport from '../features/principal/reports/ConsultantsReport';
 import DeliveriesReport from '../features/principal/reports/DeliveriesReport';
@@ -29,11 +30,12 @@ const QUICK: { key: QuickRange; label: string }[] = [
   { key: 'last-month', label: 'Last month' },
   { key: 'all', label: 'All dates' },
 ];
-const DATE_WORD = { delivery: 'Delivered', dms: 'Booked (DMS)', none: '' } as const;
+const DATE_WORD = { delivery: 'Delivered', dms: 'Booked (DMS)', outreach: 'Delivered / booked', none: '' } as const;
 
 function Report({ report, data }: { report: PrincipalReport; data: PrincipalByReport[PrincipalReport] }) {
   switch (report) {
     case 'products': return <ProductsReport data={data as PrincipalByReport['products']} />;
+    case 'addons': return <AddonsReport data={data as PrincipalByReport['addons']} />;
     case 'insurance': return <InsuranceReport data={data as PrincipalByReport['insurance']} />;
     case 'accessories': return <AccessoriesReport data={data as PrincipalByReport['accessories']} />;
     case 'buyers': return <BuyersReport data={data as PrincipalByReport['buyers']} />;
@@ -185,13 +187,14 @@ export default function DealerPrincipalPage() {
               <p className="ins-asof">
                 Read from the Journeys as they stand{dateTimeLabel(data.asOfUtc) ? `, ${dateTimeLabel(data.asOfUtc)}` : ''}.
                 {meta.dates === 'none' ? ' Every month on record; the date filters do not apply.'
+                  : meta.dates === 'outreach' ? ' Deliveries by delivery date, DMS bookings by DMS booking date.'
                   : data.period.first
                     ? ` ${meta.dates === 'dms' ? 'DMS bookings' : 'Deliveries'} from ${dayLabel(data.period.first)} to ${dayLabel(data.period.last)}.`
                     : ` No ${meta.dates === 'dms' ? 'DMS booking' : 'delivery'} matches these filters.`}
                 {data.scope.projectWide ? '' : ' Your outlets only.'}
               </p>
               <Report report={report} data={data} />
-              <Notes notes={data.notes} />
+              {report === 'outreach' ? null : <Notes notes={data.notes} />}
             </div>
           ) : null}
         </>

@@ -29,8 +29,7 @@ export default function SalesReport({ data }: { data: SalesInsight }) {
       render: (row) => <GroupName row={group === 'models' ? { ...row, parent: null } : row} thinBelow={data.basis.thinBelow} /> },
     { key: 'journeys', label: 'Bookings', numeric: true, value: (row) => row.journeys,
       render: (row) => <CellBar value={row.journeys} max={mostBookings} display={`${count(row.journeys)} · ${percent(row.sharePercent)}`} /> },
-    { key: 'deliveryStarted', label: 'Delivery started', numeric: true, value: (row) => row.deliveryStarted, render: (row) => count(row.deliveryStarted) },
-    { key: 'delivered', label: 'Delivered', numeric: true, value: (row) => row.delivered, render: (row) => count(row.delivered) },
+    { key: 'delivered', label: 'Deliveries', numeric: true, value: (row) => row.delivered, render: (row) => count(row.delivered) },
     { key: 'billedDeals', label: 'Deals billed', numeric: true, value: (row) => row.billedDeals, render: (row) => count(row.billedDeals) },
     { key: 'billedValue', label: 'Billed value', numeric: true, value: (row) => row.billedValue, render: (row) => rupeesShort(row.billedValue) },
     { key: 'typicalExShowroom', label: 'Typical ex-showroom', numeric: true, value: (row) => row.typicalExShowroom, render: (row) => rupees(row.typicalExShowroom) },
@@ -45,10 +44,9 @@ export default function SalesReport({ data }: { data: SalesInsight }) {
     <>
       <Tiles label="Totals" items={[
         { label: 'Live bookings', value: count(network.journeys), detail: 'Not cancelled, not a duplicate' },
-        { label: 'Delivery started', value: count(network.deliveryStarted),
-          detail: `${percent(network.journeys ? (network.deliveryStarted / network.journeys) * 100 : null)} of bookings`,
-          meter: network.journeys ? (network.deliveryStarted / network.journeys) * 100 : null },
-        { label: 'Delivered', value: count(network.delivered), detail: 'Delivery date on record' },
+        { label: 'Deliveries', value: count(network.delivered),
+          detail: `${percent(network.journeys ? (network.delivered / network.journeys) * 100 : null)} of bookings · the vehicle's VIN on file`,
+          meter: network.journeys ? (network.delivered / network.journeys) * 100 : null },
         { label: 'Billed value', value: rupeesShort(network.billedValue), detail: `Ex-showroom on ${count(network.billedDeals)} deals billed` },
         { label: 'Typical ex-showroom', value: rupeesShort(network.typicalExShowroom), detail: 'Middle deal billed' },
         { label: 'Booking to delivery', value: network.daysMeasuredOn ? days(network.typicalDaysToDeliver) : '—',
@@ -75,14 +73,13 @@ export default function SalesReport({ data }: { data: SalesInsight }) {
       </div>
 
       <div className="ins-grid">
-        <Section title="Bookings by outlet" description="How far each outlet's bookings have moved.">
-          <Chart label="Bookings by outlet and stage" height={barsHeight(busiest.length, true)}
+        <Section title="Bookings by outlet" description="Each outlet's bookings: delivered, and still to deliver.">
+          <Chart label="Bookings by outlet, delivered or not" height={barsHeight(busiest.length, true)}
                  option={busiest.length ? barOption({
                    horizontal: true, stacked: true, categories: busiest.map((row) => shortOutlet(row.label, row.parent ?? undefined)),
                    series: [
                      { name: 'Delivered', data: busiest.map((row) => row.delivered), color: TONE.good },
-                     { name: 'Delivery started', data: busiest.map((row) => Math.max(row.deliveryStarted - row.delivered, 0)), color: TONE.primary },
-                     { name: 'Booked only', data: busiest.map((row) => Math.max(row.journeys - Math.max(row.deliveryStarted, row.delivered), 0)), color: TONE.quiet },
+                     { name: 'Booked, not delivered', data: busiest.map((row) => Math.max(row.journeys - row.delivered, 0)), color: TONE.quiet },
                    ],
                  }) : null} />
         </Section>

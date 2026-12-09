@@ -90,7 +90,7 @@ export const sales: SalesInsight = {
   ...envelope('sales'),
   basis: { liveJourneys: 1253, thinBelow: 10, bookingDateRead: 1088, priceInDoubt: 2, modelNotResolved: 313, deliveryDateInDoubt: 1 },
   network: {
-    journeys: 1253, sharePercent: 100, deliveryStarted: 795, delivered: 269, statementDeals: 623, billedDeals: 671,
+    journeys: 1253, sharePercent: 100, delivered: 269, statementDeals: 623, billedDeals: 671,
     billedValue: 890_990_332, typicalExShowroom: 1_091_500, typicalDaysToDeliver: 9, daysMeasuredOn: 241,
   },
   months: [{ month: '2026-09', booked: 186, delivered: 12 }, { month: '2026-10', booked: 780, delivered: 174 }, { month: '2026-11', booked: 287, delivered: 83 }],
@@ -99,21 +99,21 @@ export const sales: SalesInsight = {
     { band: '31–60 days', deals: 18 }, { band: 'Over 60 days', deals: 4 },
   ],
   dealers: [
-    { key: 'd-utkal', label: 'Utkal Mahindra', parent: null, thin: false, journeys: 660, sharePercent: 52.7, deliveryStarted: 443, delivered: 173,
+    { key: 'd-utkal', label: 'Utkal Mahindra', parent: null, thin: false, journeys: 660, sharePercent: 52.7, delivered: 173,
       statementDeals: 376, billedDeals: 386, billedValue: 517_130_928, typicalExShowroom: 1_044_500, typicalDaysToDeliver: 8, daysMeasuredOn: 150 },
   ],
   outlets: [
-    { key: 'o-cda', label: 'Utkal Mahindra - CDA', parent: 'Utkal Mahindra', thin: false, journeys: 114, sharePercent: 9.1, deliveryStarted: 80, delivered: 31,
+    { key: 'o-cda', label: 'Utkal Mahindra - CDA', parent: 'Utkal Mahindra', thin: false, journeys: 114, sharePercent: 9.1, delivered: 31,
       statementDeals: 67, billedDeals: 66, billedValue: 94_000_000, typicalExShowroom: 1_150_000, typicalDaysToDeliver: 11, daysMeasuredOn: 28 },
-    { key: 'o-small', label: 'Aditya Motors - Kendrapara', parent: 'Aditya Motors', thin: true, journeys: 5, sharePercent: 0.4, deliveryStarted: 1, delivered: 0,
+    { key: 'o-small', label: 'Aditya Motors - Kendrapara', parent: 'Aditya Motors', thin: true, journeys: 5, sharePercent: 0.4, delivered: 0,
       statementDeals: 1, billedDeals: 1, billedValue: 1_012_000, typicalExShowroom: 1_012_000, typicalDaysToDeliver: null, daysMeasuredOn: 0 },
   ],
   models: [
-    { key: 'MAXX HD', label: 'MAXX HD', parent: 'CV', thin: false, journeys: 240, sharePercent: 19.2, deliveryStarted: 170, delivered: 60,
+    { key: 'MAXX HD', label: 'MAXX HD', parent: 'CV', thin: false, journeys: 240, sharePercent: 19.2, delivered: 60,
       statementDeals: 151, billedDeals: 142, billedValue: 144_480_598, typicalExShowroom: 1_017_469, typicalDaysToDeliver: 7, daysMeasuredOn: 52 },
   ],
   categories: [
-    { key: 'PV', label: 'PV', parent: null, thin: false, journeys: 538, sharePercent: 42.9, deliveryStarted: 330, delivered: 120,
+    { key: 'PV', label: 'PV', parent: null, thin: false, journeys: 538, sharePercent: 42.9, delivered: 120,
       statementDeals: 300, billedDeals: 310, billedValue: 480_000_000, typicalExShowroom: 1_400_000, typicalDaysToDeliver: 10, daysMeasuredOn: 110 },
   ],
 };

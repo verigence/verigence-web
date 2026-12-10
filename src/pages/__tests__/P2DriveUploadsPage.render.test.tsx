@@ -241,3 +241,13 @@ describe('Drive uploads page', () => {
     expect(rescanPages({ pages: [], reason: 'not split', code: null })).toBe('the whole file');
   });
 });
+
+describe('freeUpResult', () => {
+  it('says so when Google refused every file, instead of "nothing to move"', async () => {
+    const { freeUpResult } = await import('../P2DriveUploadsPage');
+    expect(() => freeUpResult(0, 0, 20)).toThrow(/Google did not allow 20 files/);
+    expect(freeUpResult(0, 0, 0)).toMatch(/Nothing to move right now/);
+    expect(freeUpResult(3, 2048, 0)).toMatch(/^Done: 3 files/);
+    expect(freeUpResult(3, 2048, 2)).toMatch(/2 files could not be moved/);
+  });
+});

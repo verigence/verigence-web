@@ -112,6 +112,21 @@ function FreeUpList({ list, own }: { list: DriveFreeUpList; own: boolean }) {
 }
 
 /** The PC's own Google account: connect it once, then free up the storage from here. */
+/**
+ * What "Free up my storage now" did, in the PC's words. Live 10 Dec 2026: Google refused every
+ * file and the page would have said "Nothing to move right now: every file ... is already in
+ * the JBR account", which was not true.
+ */
+export function freeUpResult(files: number, bytes: number, refused: number): string {
+  if (!files && refused) {
+    throw new Error(`Google did not allow ${plural(refused, 'file')} to be moved to the JBR account, so your storage is not freed yet. `
+      + 'Nothing is lost: the files are still in your Drive and Verigence has its copies. Please tell your Team Lead.');
+  }
+  if (!files) return 'Nothing to move right now: every file Verigence has taken is already in the JBR account.';
+  const moved = `Done: ${plural(files, 'file')} (${storageSize(bytes)}) moved to the JBR account. Google may take a day or two to show the freed space.`;
+  return refused ? `${moved} ${plural(refused, 'file')} could not be moved; they are tried again after the next Drive run.` : moved;
+}
+
 function MyGoogleAccount({ link, busy, freeing, onConnect, onFreeUp, onDisconnect }: {
   link: DriveMyLink; busy: boolean; freeing: string | null; onConnect: () => void; onFreeUp: () => void; onDisconnect: () => void;
 }) {
@@ -630,22 +645,26 @@ export default function P2DriveUploadsPage() {
     await disconnectMyGoogle(tenantId!, accessToken);
     return 'Your Google account is disconnected. Files already moved stay in the JBR account.';
   });
-  // A batch a call, until nothing taken is left in the PC's storage.
+  // A short batch a call (Audit Core answers within about 20 seconds), until nothing taken is
+  // left in the PC's storage or a call moves nothing.
   const freeUpNow = () => act(async () => {
     let files = 0;
     let bytes = 0;
-    for (let round = 0; round < 40; round += 1) {
-      const done = await freeUpMyStorage(tenantId!, accessToken);
-      files += done.handedOver;
-      bytes += done.bytes;
-      setFreeing(`Moving to the JBR account… ${plural(files, 'file')} (${storageSize(bytes)}) so far.`);
-      if (done.lost) throw new Error('Google no longer accepts your approval. Connect your Google account again.');
-      if (!done.left || !done.handedOver) break;
+    let refused = 0;
+    try {
+      for (let round = 0; round < 400; round += 1) {
+        const done = await freeUpMyStorage(tenantId!, accessToken);
+        files += done.handedOver;
+        bytes += done.bytes;
+        refused += done.failed;
+        setFreeing(`Moving to the JBR account… ${plural(files, 'file')} (${storageSize(bytes)}) so far.`);
+        if (done.lost) throw new Error('Google no longer accepts your approval. Connect your Google account again.');
+        if (!done.left || !done.handedOver) break;
+      }
+    } finally {
+      setFreeing(null);
     }
-    setFreeing(null);
-    return files
-      ? `Done: ${plural(files, 'file')} (${storageSize(bytes)}) moved to the JBR account. Google may take a day or two to show the freed space.`
-      : 'Nothing to move right now: every file Verigence has taken is already in the JBR account.';
+    return freeUpResult(files, bytes, refused);
   });
   const saveSettings = (settings: Parameters<typeof setDriveSettings>[1]) => act(async () => {
     await setDriveSettings(tenantId!, settings, accessToken);

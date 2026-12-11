@@ -32,9 +32,7 @@ import {
   type DriveListedFile,
   type DriveRun,
   type DriveTotals,
-  connectMyGoogle,
   disconnectMyGoogle,
-  freeUpMyStorage,
   getDriveFreeUp,
   storageSize,
   type DriveFreeUpList,
@@ -69,14 +67,14 @@ function FreeUpList({ list, own }: { list: DriveFreeUpList; own: boolean }) {
     <div className="screen-stack">
       <section className="p2du-tiles" aria-label="Google storage">
         <div className={`p2du-tile${list.files ? ' p2du-tile--warn' : ' p2du-tile--ok'}`}>
-          <span>Ready to move to JBR</span>
+          <span>Still in {own ? 'your' : 'the PC’s'} Google storage</span>
           <strong>{storageSize(list.bytes)}</strong>
-          <small>{plural(list.files, 'file')} taken by Verigence, still in {own ? 'your' : 'the PC’s'} storage</small>
+          <small>{plural(list.files, 'file')} already taken by Verigence (its copies are safe)</small>
         </div>
         <div className="p2du-tile">
           <span>Not taken yet</span>
           <strong>{storageSize(list.notYet.bytes)}</strong>
-          <small>{plural(list.notYet.files, 'file')} — moved after the run takes them</small>
+          <small>{plural(list.notYet.files, 'file')} waiting for the next Drive run</small>
         </div>
         <div className="p2du-tile">
           <span>Last checked</span>
@@ -106,80 +104,38 @@ function FreeUpList({ list, own }: { list: DriveFreeUpList; own: boolean }) {
             </tbody>
           </table>
         </div>
-      ) : <p className="p2w-empty">Nothing of {own ? 'yours' : 'the PC’s'} is left to move: Verigence’s files are all in the JBR account.</p>}
+      ) : <p className="p2w-empty">None of {own ? 'your' : 'the PC’s'} Drive uploads are using {own ? 'your' : 'their'} Google storage.</p>}
     </div>
   );
 }
 
-/** The PC's own Google account: connect it once, then free up the storage from here. */
 /**
- * What "Free up my storage now" did, in the PC's words. Live 10 Dec 2026: Google refused every
- * file and the page would have said "Nothing to move right now: every file ... is already in
- * the JBR account", which was not true.
+ * The PC's own Google storage (live 11 Dec 2026). Google does not move a file from a personal
+ * Gmail account to JBR's Google Workspace account, for any file, so the "Free up my storage"
+ * button could only ever be refused. It is gone: the panel says what is true until the Drive
+ * uploads move to JBR's Shared Drive, where a file uses no one's own storage.
  */
-export function freeUpResult(files: number, bytes: number, refused: number): string {
-  if (!files && refused) {
-    throw new Error(`Google did not allow ${plural(refused, 'file')} to be moved to the JBR account, so your storage is not freed yet. `
-      + 'Nothing is lost: the files are still in your Drive and Verigence has its copies. Please tell your Team Lead.');
-  }
-  if (!files) return 'Nothing to move right now: every file Verigence has taken is already in the JBR account.';
-  const moved = `Done: ${plural(files, 'file')} (${storageSize(bytes)}) moved to the JBR account. Google may take a day or two to show the freed space.`;
-  return refused ? `${moved} ${plural(refused, 'file')} could not be moved; they are tried again after the next Drive run.` : moved;
-}
-
-function MyGoogleAccount({ link, busy, freeing, onConnect, onFreeUp, onDisconnect }: {
-  link: DriveMyLink; busy: boolean; freeing: string | null; onConnect: () => void; onFreeUp: () => void; onDisconnect: () => void;
+function MyGoogleAccount({ link, busy, onDisconnect }: {
+  link: DriveMyLink; busy: boolean; onDisconnect: () => void;
 }) {
-  const linked = link.status === 'LINKED';
   return (
     <div className="p2bu-result">
       <p><strong>Your Google storage</strong>
-        {linked && link.googleEmail ? <span className="p2w-muted"> · connected as {link.googleEmail}</span> : null}
+        {link.status === 'LINKED' && link.googleEmail ? <span className="p2w-muted"> · connected as {link.googleEmail}</span> : null}
       </p>
-      {linked ? (
-        <>
-          <p className="p2w-muted">
-            Moved to the JBR account so far: <strong>{plural(link.handedOver.files, 'file')} ({storageSize(link.handedOver.bytes)})</strong>.
-            The files stay in the same Drive folders; they no longer use your storage. This also happens by itself after every Drive run.
-          </p>
-          {link.otherAccount ? (
-            <div className="p2w-alert p2w-alert--error" role="alert">
-              Your Drive folders are shared with {link.otherAccount}, but you connected {link.googleEmail}. Files you upload
-              with {link.otherAccount} cannot be moved: connect that account instead.
-            </div>
-          ) : null}
-          {freeing ? <p className="p2bu-notice" role="status">{freeing}</p> : null}
-          <div className="p2bu-actions">
-            <button type="button" className="p2w-button p2w-button--primary" disabled={busy} onClick={onFreeUp}>
-              Free up my storage now
-            </button>
-            <button type="button" className="p2w-button p2w-button--ghost" disabled={busy} onClick={onDisconnect}>
-              Disconnect
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          {link.status === 'LOST' ? (
-            <div className="p2w-alert p2w-alert--error" role="alert">
-              Google no longer accepts your approval (it was taken back or has lapsed). Connect your Google account again.
-            </div>
-          ) : null}
-          <p className="p2w-muted">
-            Files you put in Drive use your own Google storage. Connect your Google account once, and Verigence moves every
-            file it has taken to the JBR account: the files stay in the same folders, and your storage is freed. Nothing is deleted.
-          </p>
-          <p className="p2w-muted">
-            Google opens its own sign-in. It may say “Google hasn’t verified this app”: tap <strong>Advanced</strong>, then
-            {' '}<strong>Go to Verigence</strong>, and allow. Verigence only moves the files it has taken from the Project’s folders.
-          </p>
-          <div className="p2bu-actions">
-            <button type="button" className="p2w-button p2w-button--primary" disabled={busy} onClick={onConnect}>
-              Connect my Google account
-            </button>
-          </div>
-        </>
-      )}
+      <div className="p2bu-notice" role="status">
+        Files you put in the Drive folders use your own Google storage, and Google does not allow Verigence to move them
+        from a personal Gmail account to JBR’s account. JBR is moving Drive uploads to a JBR Shared Drive; after that,
+        your uploads will not use your storage. Until then there is nothing for you to do here. Nothing is lost: your files
+        stay in your Drive and Verigence has its copies.
+      </div>
+      {link.status === 'LINKED' ? (
+        <div className="p2bu-actions">
+          <button type="button" className="p2w-button p2w-button--ghost" disabled={busy} onClick={onDisconnect}>
+            Disconnect my Google account
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -635,36 +591,9 @@ export default function P2DriveUploadsPage() {
       ? `Shared with ${access.googleEmail}. Google has emailed you the link; the folders are also listed here.`
       : 'Google could not share the folders just now. Try again in a few minutes.';
   });
-  const [freeing, setFreeing] = useState<string | null>(null);
-  const connectGoogle = () => act(async () => {
-    const { authUrl } = await connectMyGoogle(tenantId!, accessToken);
-    window.location.assign(authUrl);
-    return null;
-  });
   const disconnectGoogle = () => act(async () => {
     await disconnectMyGoogle(tenantId!, accessToken);
-    return 'Your Google account is disconnected. Files already moved stay in the JBR account.';
-  });
-  // A short batch a call (Audit Core answers within about 20 seconds), until nothing taken is
-  // left in the PC's storage or a call moves nothing.
-  const freeUpNow = () => act(async () => {
-    let files = 0;
-    let bytes = 0;
-    let refused = 0;
-    try {
-      for (let round = 0; round < 400; round += 1) {
-        const done = await freeUpMyStorage(tenantId!, accessToken);
-        files += done.handedOver;
-        bytes += done.bytes;
-        refused += done.failed;
-        setFreeing(`Moving to the JBR account… ${plural(files, 'file')} (${storageSize(bytes)}) so far.`);
-        if (done.lost) throw new Error('Google no longer accepts your approval. Connect your Google account again.');
-        if (!done.left || !done.handedOver) break;
-      }
-    } finally {
-      setFreeing(null);
-    }
-    return freeUpResult(files, bytes, refused);
+    return 'Your Google account is disconnected.';
   });
   const saveSettings = (settings: Parameters<typeof setDriveSettings>[1]) => act(async () => {
     await setDriveSettings(tenantId!, settings, accessToken);
@@ -892,8 +821,7 @@ export default function P2DriveUploadsPage() {
                     {freeUpPc && freeUp.data.pc ? <FreeUpList list={freeUp.data.pc} own={false} /> : (
                       <>
                         {freeUp.data.myLink ? (
-                          <MyGoogleAccount link={freeUp.data.myLink} busy={busy} freeing={freeing}
-                            onConnect={() => void connectGoogle()} onFreeUp={() => void freeUpNow()}
+                          <MyGoogleAccount link={freeUp.data.myLink} busy={busy}
                             onDisconnect={() => void disconnectGoogle()} />
                         ) : null}
                         {freeUp.data.mine.googleEmail || !freeUp.data.pcs ? <FreeUpList list={freeUp.data.mine} own /> : (

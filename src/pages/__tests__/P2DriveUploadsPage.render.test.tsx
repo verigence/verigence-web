@@ -214,23 +214,25 @@ describe('Drive uploads page', () => {
     expect(admin).toContain('Open the Project’s folder');
   });
 
-  it('lets a PC connect their Google account and free up their storage from Verigence', () => {
+  it('tells a PC plainly that their storage cannot be freed until the Shared Drive, with no button that Google refuses', () => {
     role.value = 'PC';
     const html = render(connection, '/p2/drive-uploads?view=storage');
     expect(html).toContain('Free up Google storage');
-    expect(html).toContain('Connect my Google account');
-    expect(html).toContain('the files stay in the same folders, and your storage is freed');
+    expect(html).toContain('Google does not allow Verigence to move them');
+    expect(html).toContain('JBR Shared Drive');
+    expect(html).not.toContain('Connect my Google account');
+    expect(html).not.toContain('Free up my storage now');
+    expect(html).not.toContain('Ready to move to JBR');
+    expect(html).toContain('Still in your Google storage');
     expect(html).toContain('3 MB');
-    expect(html).toContain('2 files taken by Verigence, still in your storage');
+    expect(html).toContain('2 files already taken by Verigence');
     expect(html).toContain('href="https://drive.google.com/file/d/d1/view"');
     expect(html).toContain('Bimal-778899');
-    expect(html).not.toContain('Move to bin');
     const linked = renderStorage({ ...freeUp, myLink: { ...freeUp.myLink!, status: 'LINKED', googleEmail: 'ravi@gmail.com',
-      handedOver: { files: 404, bytes: 3.4 * 1024 ** 3 } } });
+      handedOver: { files: 0, bytes: 0 } } });
     expect(linked).toContain('connected as ravi@gmail.com');
-    expect(linked).toContain('404 files (3.4 GB)');
-    expect(linked).toContain('Free up my storage now');
-    expect(linked).not.toContain('Connect my Google account');
+    expect(linked).not.toContain('Free up my storage now');
+    expect(linked).toContain('Disconnect my Google account');
     expect(storageSize(3.4 * 1024 ** 3)).toBe('3.4 GB');
     expect(storageSize(40 * 1024)).toBe('40 KB');
   });
@@ -242,12 +244,3 @@ describe('Drive uploads page', () => {
   });
 });
 
-describe('freeUpResult', () => {
-  it('says so when Google refused every file, instead of "nothing to move"', async () => {
-    const { freeUpResult } = await import('../P2DriveUploadsPage');
-    expect(() => freeUpResult(0, 0, 20)).toThrow(/Google did not allow 20 files/);
-    expect(freeUpResult(0, 0, 0)).toMatch(/Nothing to move right now/);
-    expect(freeUpResult(3, 2048, 0)).toMatch(/^Done: 3 files/);
-    expect(freeUpResult(3, 2048, 2)).toMatch(/2 files could not be moved/);
-  });
-});

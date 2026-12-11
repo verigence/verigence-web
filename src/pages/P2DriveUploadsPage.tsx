@@ -32,6 +32,7 @@ import {
   type DriveListedFile,
   type DriveRun,
   type DriveTotals,
+  connectMyGoogle,
   disconnectMyGoogle,
   getDriveFreeUp,
   storageSize,
@@ -115,8 +116,8 @@ function FreeUpList({ list, own }: { list: DriveFreeUpList; own: boolean }) {
  * button could only ever be refused. It is gone: the panel says what is true until the Drive
  * uploads move to JBR's Shared Drive, where a file uses no one's own storage.
  */
-function MyGoogleAccount({ link, busy, onDisconnect }: {
-  link: DriveMyLink; busy: boolean; onDisconnect: () => void;
+function MyGoogleAccount({ link, busy, onConnect, onDisconnect }: {
+  link: DriveMyLink; busy: boolean; onConnect: () => void; onDisconnect: () => void;
 }) {
   return (
     <div className="p2bu-result">
@@ -129,13 +130,22 @@ function MyGoogleAccount({ link, busy, onDisconnect }: {
         your uploads will not use your storage. Until then there is nothing for you to do here. Nothing is lost: your files
         stay in your Drive and Verigence has its copies.
       </div>
-      {link.status === 'LINKED' ? (
-        <div className="p2bu-actions">
+      <p className="p2w-muted">
+        Google lets only the owner of a file move it. To have Verigence move your existing Drive uploads into JBR’s Shared
+        Drive, connect your Google account once. Google opens its own sign-in; if it says “Google hasn’t verified this
+        app”, tap <strong>Advanced</strong>, then <strong>Go to Verigence</strong>, and allow.
+      </p>
+      <div className="p2bu-actions">
+        {link.status === 'LINKED' ? (
           <button type="button" className="p2w-button p2w-button--ghost" disabled={busy} onClick={onDisconnect}>
             Disconnect my Google account
           </button>
-        </div>
-      ) : null}
+        ) : (
+          <button type="button" className="p2w-button p2w-button--primary" disabled={busy} onClick={onConnect}>
+            Connect my Google account
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -591,6 +601,11 @@ export default function P2DriveUploadsPage() {
       ? `Shared with ${access.googleEmail}. Google has emailed you the link; the folders are also listed here.`
       : 'Google could not share the folders just now. Try again in a few minutes.';
   });
+  const connectGoogle = () => act(async () => {
+    const { authUrl } = await connectMyGoogle(tenantId!, accessToken);
+    window.location.assign(authUrl);
+    return null;
+  });
   const disconnectGoogle = () => act(async () => {
     await disconnectMyGoogle(tenantId!, accessToken);
     return 'Your Google account is disconnected.';
@@ -822,7 +837,7 @@ export default function P2DriveUploadsPage() {
                       <>
                         {freeUp.data.myLink ? (
                           <MyGoogleAccount link={freeUp.data.myLink} busy={busy}
-                            onDisconnect={() => void disconnectGoogle()} />
+                            onConnect={() => void connectGoogle()} onDisconnect={() => void disconnectGoogle()} />
                         ) : null}
                         {freeUp.data.mine.googleEmail || !freeUp.data.pcs ? <FreeUpList list={freeUp.data.mine} own /> : (
                           <p className="p2w-muted">Choose a PC to see the files they can delete from their Google Drive.</p>

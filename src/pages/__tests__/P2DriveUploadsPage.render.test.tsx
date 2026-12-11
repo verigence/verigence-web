@@ -214,13 +214,14 @@ describe('Drive uploads page', () => {
     expect(admin).toContain('Open the Project’s folder');
   });
 
-  it('tells a PC plainly that their storage cannot be freed until the Shared Drive, with no button that Google refuses', () => {
+  it('tells a PC plainly what is true about their storage, with no Free up button and one Connect for the Shared Drive move', () => {
     role.value = 'PC';
     const html = render(connection, '/p2/drive-uploads?view=storage');
     expect(html).toContain('Free up Google storage');
     expect(html).toContain('Google does not allow Verigence to move them');
     expect(html).toContain('JBR Shared Drive');
-    expect(html).not.toContain('Connect my Google account');
+    expect(html).toContain('Connect my Google account');
+    expect(html).toContain('Google lets only the owner of a file move it');
     expect(html).not.toContain('Free up my storage now');
     expect(html).not.toContain('Ready to move to JBR');
     expect(html).toContain('Still in your Google storage');
@@ -233,6 +234,7 @@ describe('Drive uploads page', () => {
     expect(linked).toContain('connected as ravi@gmail.com');
     expect(linked).not.toContain('Free up my storage now');
     expect(linked).toContain('Disconnect my Google account');
+    expect(linked).not.toContain('Connect my Google account');
     expect(storageSize(3.4 * 1024 ** 3)).toBe('3.4 GB');
     expect(storageSize(40 * 1024)).toBe('40 KB');
   });

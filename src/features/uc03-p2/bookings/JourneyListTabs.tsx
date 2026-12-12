@@ -20,6 +20,7 @@ import {
   type P2JourneySort,
   type P2JourneyView,
 } from '../../../services/audit-core/uc03P2';
+import { dealTypeRest } from './dealTypeCounts';
 
 /**
  * The journey list, split into tabs and paged on the server (50 at a time):
@@ -260,6 +261,14 @@ export default function JourneyListTabs({ tenantId, accessToken, role, onCounts,
               the part of it that is already under the deliveries (product owner 2026-11-26). */}
           {all.converted_in_month != null ? (
             <Metric label="Booked and delivered" value={all.converted_in_month} detail={`Booked in ${monthLabel(month)}; counted in its deliveries`} />
+          ) : null}
+          {/* The month's deliveries by Deal Type (product owner 2026-12-12). */}
+          {all.deliveries_inscope != null ? (
+            <>
+              <Metric label="Inscope deliveries" value={all.deliveries_inscope} detail={`Of the ${all.deliveries_in_month ?? 0} deliveries in ${monthLabel(month)}`} />
+              <Metric label="Outscope deliveries" value={all.deliveries_outscope ?? 0}
+                      detail={dealTypeRest(all.deliveries_other_deal_type ?? 0, all.deliveries_deal_type_not_set ?? 0)} />
+            </>
           ) : null}
         </section>
       ) : null}
@@ -540,6 +549,9 @@ export function BreakdownPanel({ title, rows, selectedKey, onSelect, hint = 'Cli
               <small title="Bookings open">B {row.booking_open}</small>
               <small title="Deliveries open">D {row.delivery_open}</small>
               <small title="Closed">✓ {row.closed}</small>
+              {row.deliveries_inscope != null && (row.deliveries_inscope || row.deliveries_outscope) ? (
+                <small title="Inscope / Outscope deliveries in the period">In {row.deliveries_inscope} · Out {row.deliveries_outscope ?? 0}</small>
+              ) : null}
               {row.overdue ? <small className="is-overdue" title="Overdue">! {row.overdue}</small> : null}
             </span>
           </button>

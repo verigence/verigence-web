@@ -166,12 +166,21 @@ export type P2JourneyCounts = Record<
   deliveries_in_month?: number;
   /** Booked and delivered in the month: within `deliveries_in_month` (absent from an older Audit Core). */
   converted_in_month?: number;
+} & DealTypeCounts;
+
+/** The period's deliveries by Deal Type (2026-12-12; absent from an older Audit Core). */
+export type DealTypeCounts = {
+  deliveries_inscope?: number;
+  deliveries_outscope?: number;
+  /** MR, Lease or Bulk. */
+  deliveries_other_deal_type?: number;
+  deliveries_deal_type_not_set?: number;
 };
 
 export type P2JourneyBreakdownRow = {
   total: number; booking_open: number; delivery_open: number;
   open: number; needs_tl: number; overdue: number; high_risk: number; stuck: number; closed: number;
-};
+} & DealTypeCounts;
 
 export type P2JourneyCountsResponse = {
   counts: P2JourneyCounts;

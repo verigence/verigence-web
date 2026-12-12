@@ -128,12 +128,24 @@ export default function DeliveriesReport({ data }: { data: DeliveriesInsight }) 
       </Section>
 
       <p className="ins-footnote">
-        Delivery date from the gate pass on {count(data.basis.dateFromGatePass)} deliveries, the recorded date on {count(data.basis.dateFromRecord)},
-        and the day the delivery was started on {count(data.basis.dateFromStart)}.
+        {dateSources(data.basis)}
         {data.basis.withStatement < data.basis.deliveries ? ` ${count(data.basis.deliveries - data.basis.withStatement)} deliveries have no account statement (NDC) on file yet.` : ''}
         {data.basis.modelNotResolved > 0 ? ` ${count(data.basis.modelNotResolved)} deliveries have no model set yet.` : ''}
         {data.basis.dealTypeNotSet > 0 ? ` ${count(data.basis.dealTypeNotSet)} have no Deal Type yet.` : ''}
       </p>
     </>
   );
+}
+
+/** "Delivery date from the gate pass on N deliveries, ..." -- the sources in the order the one
+ *  delivery-date rule takes them (gate pass first), naming only those that dated a delivery. */
+function dateSources(basis: DeliveriesInsight['basis']): string {
+  const parts = ([
+    ['the gate pass', basis.dateFromGatePass], ['the DMS delivery dump', basis.dateFromDms ?? 0],
+    ['the NDC', basis.dateFromNdc ?? 0], ['the recorded date', basis.dateFromRecord],
+    ['the latest receipt', basis.dateFromReceipt ?? 0], ['the day the delivery was started', basis.dateFromStart],
+  ] as const).filter(([, n]) => n > 0).map(([label, n], i) => `${label} on ${count(n)}${i === 0 ? ' deliveries' : ''}`);
+  if (parts.length === 0) return '';
+  const listed = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `Delivery date from ${listed}.`;
 }

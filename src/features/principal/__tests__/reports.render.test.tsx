@@ -39,7 +39,7 @@ const delivery = (over: Partial<DeliveryBlock> = {}): DeliveryBlock => ({
 const deliveries: DeliveriesInsight = {
   ...envelope('deliveries'),
   basis: { deliveries: 1563, openBookings: 1256, thinBelow: 5, withStatement: 1531, modelNotResolved: 126, dealTypeNotSet: 27,
-    dateFromGatePass: 1189, dateFromRecord: 1, dateFromStart: 373 },
+    dateFromGatePass: 1189, dateFromDms: 120, dateFromNdc: 0, dateFromRecord: 1, dateFromStart: 373 },
   network: delivery(), dealerNames: ['Dealer A', 'Dealer B'],
   months: [{ month: '2026-10', deliveries: 679, openBookings: 388, byDealer: { 'Dealer A': 400, 'Dealer B': 279 } },
     { month: '2026-11', deliveries: 883, openBookings: 861, byDealer: { 'Dealer A': 480, 'Dealer B': 403 } }],
@@ -288,7 +288,7 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('Vehicle VIN / chassis on file');
     expect(text).toContain('Bookings still open');
     expect(text).toContain('1,256');
-    expect(text).toContain('Delivery date from the gate pass on 1,189 deliveries');
+    expect(text).toContain('Delivery date from the gate pass on 1,189 deliveries, the DMS delivery dump on 120, the recorded date on 1 and the day the delivery was started on 373.');
   });
 
   it('products: of deliveries with the statement, and what is charged per delivery', () => {

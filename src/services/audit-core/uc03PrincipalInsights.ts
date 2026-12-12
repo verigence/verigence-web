@@ -36,6 +36,8 @@ export interface DeliveriesInsight extends PrincipalEnvelope {
   basis: {
     deliveries: number; openBookings: number; thinBelow: number; withStatement: number; modelNotResolved: number;
     dealTypeNotSet: number; dateFromGatePass: number; dateFromRecord: number; dateFromStart: number;
+    /** Older Audit Core builds leave these out. */
+    dateFromDms?: number; dateFromNdc?: number; dateFromReceipt?: number;
   };
   network: DeliveryBlock;
   dealerNames: string[];

@@ -7,12 +7,13 @@ import JourneyExportPanel from '../features/uc03-p2/bookings/JourneyExportPanel'
 import { useProjectContextStore } from '../store/projectContextStore';
 import { useSessionStore } from '../store/sessionStore';
 
-const EXPORTERS = new Set(['TL', 'PM', 'EXECUTIVE']);
+const EXPORTERS = new Set(['TL', 'PM', 'EXECUTIVE', 'REVIEWER']);
 
 /**
  * Every journey as Excel for a date range, a dealership or an outlet: Team Leads and above
- * (product owner 2026-11-06). Its own page in the DealGuard menu, so a Team Lead or an Executive
- * reaches it; the server enforces who may export and which outlets.
+ * (product owner 2026-11-06), and the Reviewer over their mapped outlets (2026-12-17). Its own
+ * page in the DealGuard menu, so a Team Lead, Reviewer or Executive reaches it; the server
+ * enforces who may export and which outlets.
  */
 export default function P2JourneyExportPage() {
   const tenantId = useProjectContextStore((s) => s.selectedProject?.tenantId);
@@ -29,7 +30,7 @@ export default function P2JourneyExportPage() {
       {EXPORTERS.has(String(operatingRole)) ? (
         <JourneyExportPanel tenantId={tenantId} accessToken={accessToken} />
       ) : (
-        <div className="p2w-alert p2w-alert--error" role="alert">The export is for Team Leads and above.</div>
+        <div className="p2w-alert p2w-alert--error" role="alert">The export is for Reviewers, Team Leads and above.</div>
       )}
     </div>
   );

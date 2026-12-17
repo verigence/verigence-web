@@ -2,7 +2,7 @@ import { auditCoreRequest } from './client';
 
 /** Journey export to Excel for TL and above (Audit Core uc03_p2_journey_export, 2026-11-06). */
 export type JourneyExportScope = {
-  role: 'TL' | 'PM' | 'EXECUTIVE';
+  role: 'TL' | 'PM' | 'EXECUTIVE' | 'REVIEWER';
   maxRangeDays: number;
   outlets: Array<{ dealerId: string; dealerName: string; outletId: string; outletName: string }>;
 };

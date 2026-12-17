@@ -186,12 +186,13 @@ const p2GatePassItem: NavItem = {
 };
 
 // Documents still missing on the journeys that have deliveries, day by day
-// (product owner 2026-11-02): a PC their outlets, TL / PM / Executive the Project.
+// (product owner 2026-11-02): a PC their outlets, TL / PM / Executive the Project;
+// a Reviewer the outlets they are mapped to (2026-12-17).
 const p2MissingDocumentsItem: NavItem = {
   to: '/p2/missing-documents',
   label: 'Missing documents',
   mark: 'MI',
-  roles: ['PC', 'TL', 'PM', 'EXECUTIVE'],
+  roles: ['PC', 'TL', 'PM', 'EXECUTIVE', 'REVIEWER'],
 };
 
 // Bookings a Team Lead or Reviewer checked against their papers, and whether the
@@ -224,11 +225,12 @@ const utilisationItem: NavItem = {
 // Every journey as Excel for a date range, dealer or outlet: Team Leads and
 // above (product owner 2026-11-06). Its own item so TL and Executive reach it
 // (7 Nov: it sat only on Booking & Delivery, which TL and Executive never open).
+// The Reviewer too, over their mapped outlets (product owner 2026-12-17).
 const p2JourneyExportItem: NavItem = {
   to: '/p2/reports/journey-export',
   label: 'Export to Excel',
   mark: 'XL',
-  roles: ['TL', 'PM', 'EXECUTIVE'],
+  roles: ['TL', 'PM', 'EXECUTIVE', 'REVIEWER'],
 };
 
 // Where each PC was when DealGuard checked their location: Executive only
@@ -611,7 +613,9 @@ export default function AppShell({ children }: PropsWithChildren) {
               hub('Uploads', 'DR', [p2DriveUploadsItem, p2DataUploadsItem]),
               tasksBadge,
               p2DiscountVarianceItem,
-              hub('Reports', 'XL', [p2DmsReportItem]),
+              // Reports as the Team Lead has them, over the Reviewer's mapped outlets
+              // (product owner 2026-12-17); Verified bookings stays under Review.
+              hub('Reports', 'XL', [p2JourneyExportItem, p2DmsReportItem, p2MissingDocumentsItem]),
               mastersHub,
             ] }
           // A CRM receives and raises tasks (to TL / PM) in the Task Manager.

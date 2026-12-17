@@ -25,7 +25,10 @@ export default function P2MissingDocumentsPage() {
   const project = useProjectContextStore((s) => s.selectedProject);
   const accessToken = useSessionStore((s) => s.accessToken);
   const tenantId = project?.tenantId;
-  const supervisor = ['TL', 'PM', 'EXECUTIVE'].includes(String(project?.operatingRole ?? ''));
+  const operatingRole = String(project?.operatingRole ?? '');
+  // The Reviewer gets the supervisors' report, over their mapped outlets (product owner 2026-12-17).
+  const reviewer = operatingRole === 'REVIEWER';
+  const supervisor = ['TL', 'PM', 'EXECUTIVE'].includes(operatingRole) || reviewer;
   const [days, setDays] = useState(31);
 
   return (
@@ -33,7 +36,9 @@ export default function P2MissingDocumentsPage() {
       <PageHeader
         eyebrow="DealGuard"
         title="Missing documents"
-        description={supervisor
+        description={reviewer
+          ? 'Documents still missing on the journeys that have deliveries, across the outlets you are mapped to: by document, or by dealership and outlet.'
+          : supervisor
           ? 'Documents still missing on the journeys that have deliveries, across the Project: by document, or by dealership and outlet.'
           : 'Documents still missing on the journeys of your outlets that have deliveries, by delivery day.'}
       />

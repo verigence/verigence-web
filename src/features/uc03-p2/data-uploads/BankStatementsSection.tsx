@@ -290,7 +290,7 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
           <button type="button" className="p2w-button p2w-button--secondary" disabled={!enabled || rangeBusy || !range.from || !range.to} onClick={() => void exportNotVerified()}>
             {rangeBusy ? 'Preparing…' : 'Download'}
           </button>
-          <span className="p2w-muted">All statements on file together: the Journeys not fully verified, each receipt with why, and the bank credits no receipt explains.</span>
+          <span className="p2w-muted">All statements on file together: the Journeys not fully verified, the Journeys partly and fully verified, each receipt not found with why, and the bank credits no receipt explains.</span>
         </div>
         <div className="p2du-tiles">
           <div className="p2du-tile"><span>Receipts checked</span><strong>{total.receipts}</strong><small>{total.matched} found in bank</small></div>

@@ -1,9 +1,9 @@
 # Verigence Web DEV — Latest Deployment
 
 - branch: dev
-- run_id: 49994716246
-- run_number: 1312
+- run_id: 50304454734
+- run_number: 1313
 - run_attempt: 1
-- source_sha: 866067f9c9e6249dab28ab650bdeba79d12eafac
+- source_sha: 588b85a17ee740a0380604b2f473f8408d475d7a
 - conclusion: success
-- workflow_url: https://github.com/verigence/verigence-web/actions/runs/49994716246
+- workflow_url: https://github.com/verigence/verigence-web/actions/runs/50304454734

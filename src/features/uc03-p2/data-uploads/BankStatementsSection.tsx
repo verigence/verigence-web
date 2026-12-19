@@ -24,7 +24,14 @@ import {
 } from '../../../services/audit-core/uc03BankStatements';
 import { monthLabel } from '../../../services/audit-core/uc03ProjectTracker';
 
-type Pending = { id: string; file: File; dealerId: string; outletId: string; state: 'ready' | 'uploading' | 'done' | 'failed'; message?: string };
+type Pending = {
+  id: string; file: File; dealerId: string; outletId: string; bankName: string; accountNumber: string;
+  state: 'ready' | 'uploading' | 'done' | 'failed'; message?: string;
+};
+
+// Banks a statement may not name (a dealership's own copy of the export): chosen at upload.
+const BANKS = ['State Bank of India', 'Axis Bank', 'HDFC Bank', 'ICICI Bank', 'IndusInd Bank', 'Kotak Mahindra Bank',
+  'Punjab National Bank', 'Bank of Baroda', 'Union Bank of India', 'Canara Bank', 'Yes Bank', 'IDFC First Bank'];
 type View = 'journeys' | 'receipts' | 'credits';
 
 function day(value: string | null): string {
@@ -113,7 +120,7 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
     setPending((before) => [...before, ...list.map((file): Pending => ({
       id: `${file.name}:${file.size}:${Math.random()}`, file,
       dealerId: dealerId || dealerFromStatementName(file.name, dealers) || (dealers.length === 1 ? dealers[0].dealerId : ''),
-      outletId: '', state: 'ready',
+      outletId: '', bankName: '', accountNumber: '', state: 'ready',
     }))]);
   };
   const onDrop = (event: DragEvent) => {
@@ -130,7 +137,10 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
       if (!p.dealerId) { update(p.id, { state: 'failed', message: 'Choose the dealership.' }); continue; }
       update(p.id, { state: 'uploading', message: undefined });
       try {
-        const s = await uploadBankStatement(tenantId!, { file: p.file, dealerId: p.dealerId, outletId: p.outletId || undefined }, accessToken);
+        const s = await uploadBankStatement(tenantId!, {
+          file: p.file, dealerId: p.dealerId, outletId: p.outletId || undefined,
+          bankName: p.bankName || undefined, accountNumber: p.accountNumber.trim() || undefined,
+        }, accessToken);
         const others = s.alsoRead ?? [];
         update(p.id, {
           state: 'done',
@@ -227,7 +237,7 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
             onDrop={onDrop}
           >
             <strong>Drag and drop statements here or click to choose</strong>
-            <span className="p2w-muted">PDF (as downloaded, not scanned) · Excel (.xlsx, .xls) · CSV · up to 20 MB each</span>
+            <span className="p2w-muted">PDF (as downloaded, not scanned) · Excel (.xlsx, .xls) · CSV · up to 20 MB each · rows before 1 Sep 2026 are not kept</span>
             <input ref={input} type="file" accept=".pdf,.xlsx,.xlsm,.xls,.csv" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
           </div>
           {pending.length ? (
@@ -248,6 +258,15 @@ export default function BankStatementsSection({ tenantId, accessToken, month, de
                       <option value="">All outlets</option>
                       {outlets.map((o) => <option key={o.outletId} value={o.outletId}>{o.outletName}</option>)}
                     </select>
+                    <select aria-label="Bank, if the statement does not name it" title="Used only when the statement does not name its bank"
+                      value={p.bankName} disabled={locked} onChange={(e) => update(p.id, { bankName: e.target.value })}>
+                      <option value="">Bank as printed</option>
+                      {BANKS.map((b) => <option key={b} value={b}>{b}</option>)}
+                    </select>
+                    <input aria-label="Account number, if the statement does not print it" className="p2bs-file__account"
+                      title="Used only when the statement does not print its account number; the last digits will do"
+                      placeholder="Account no. if not printed" value={p.accountNumber} disabled={locked} inputMode="numeric"
+                      onChange={(e) => update(p.id, { accountNumber: e.target.value })} />
                     <span>
                       {p.state === 'done' ? <span className="p2du-tag p2du-tag--ok">Uploaded</span>
                         : p.state === 'uploading' ? <span className="p2du-tag p2du-tag--busy">Reading…</span>

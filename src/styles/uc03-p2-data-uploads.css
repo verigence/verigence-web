@@ -79,7 +79,8 @@
   align-items: center; padding: 8px 12px; background: #f4f4f4;
 }
 .p2du-file select, .p2du-file input { min-height: 32px; border: 0; border-bottom: 1px solid #8d8d8d; background: #fff; font: inherit; font-size: .8rem; }
-.p2bs-file { grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(140px, 1fr)) auto; }
+.p2bs-file { grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(130px, 1fr)) minmax(150px, 1fr) auto; }
+.p2bs-file__account { min-width: 0; }
 .p2du-file__name { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p2du-file__state { font-size: .78rem; color: var(--p2w-muted); }
 

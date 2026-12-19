@@ -242,12 +242,17 @@ export function getBankStatement(tenantId: string, statementId: string, accessTo
     { accessToken, cache: 'no-store' });
 }
 
-export function uploadBankStatement(tenantId: string, input: { file: File; dealerId: string; outletId?: string },
+export function uploadBankStatement(tenantId: string,
+  input: { file: File; dealerId: string; outletId?: string; bankName?: string; accountNumber?: string },
   accessToken?: string) {
   const form = new FormData();
   form.append('file', input.file);
   form.append('dealerId', input.dealerId);
   if (input.outletId) form.append('outletId', input.outletId);
+  // Used only when the statement does not print them (2026-12-19): a dealership's several
+  // accounts at one bank are kept apart by their account number.
+  if (input.bankName) form.append('bankName', input.bankName);
+  if (input.accountNumber) form.append('accountNumber', input.accountNumber);
   return auditCoreRequest<BankStatement>(`${base(tenantId)}/bank-statements`, { method: 'POST', body: form, accessToken });
 }
 

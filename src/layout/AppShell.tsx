@@ -675,6 +675,9 @@ export default function AppShell({ children }: PropsWithChildren) {
   const isExecutive = useMemo(() => projects.some((project) => String(project.operatingRole ?? '').toUpperCase() === 'EXECUTIVE'), [projects]);
   const isLead = useLeadsAProject();
   const hrGroup = useMemo<NavGroup | null>(() => {
+    // Product owner, 22 Dec 2026: no HR record, no My HR. A Project role alone (Team Lead, Project Manager,
+    // Executive) does not bring it. Only the people who run HR (HR, Finance, CEO, SuperAdmin) keep it without one.
+    if (!hrAccess.available) return null;
     const items: NavItem[] = [];
     const can = hrAccess.can;
     const anyOf = (...keys: string[]) => keys.some((key) => can(key));
@@ -711,7 +714,7 @@ export default function AppShell({ children }: PropsWithChildren) {
     if (can('hr.employee.manage')) items.push({ to: '/hr/messages', label: 'Employee Messages', mark: 'HM' });
     if (can('hr.settings.manage')) items.push({ to: '/hr/settings', label: 'HR Settings', mark: 'HS' });
     return items.length ? { key: 'hr', label: 'My HR', items } : null;
-  }, [hrAccess.can, hrAccess.canReadEmployees, hrAccess.isEmployee, isExecutive, isLead]);
+  }, [hrAccess.available, hrAccess.can, hrAccess.canReadEmployees, hrAccess.isEmployee, isExecutive, isLead]);
   // The old Workspace group is retired, and Audit / Analytics show only where switched on for this person.
   const myFeatures = useMyFeatures();
   const navGroups = useMemo<NavGroup[]>(

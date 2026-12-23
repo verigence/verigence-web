@@ -223,7 +223,7 @@ export default function P2DmsIntimationsPage() {
               return (
                 <li key={key} className={`dmsi-row dmsi-row--${item.state.toLowerCase()}`}>
                   <div className="dmsi-row__main">
-                    <strong>{item.customerName ?? '—'}</strong>
+                    <strong>{item.customerName ?? 'Customer name not in the dump'}</strong>
                     <span className="p2w-muted">{day(item.eventDate)} · {item.location ?? '—'}{item.mobile ? ` · ${item.mobile}` : ''}</span>
                     {item.carried && item.state === 'OPEN' ? <span className="p2du-tag p2du-tag--warn dmsi-carried">From an earlier dump</span> : null}
                     <span className="dmsi-row__ids">

@@ -1,4 +1,5 @@
 import type { EngagementPerson } from '../../services/audit-core/taskManager';
+import { istDate } from './activityTally';
 
 /*
  * The few figures a manager reads first (product owner 2026-10-27): who was in
@@ -52,6 +53,27 @@ export function timeRanking(people: EngagementPerson[]) {
   const total = ranked.reduce((sum, r) => sum + r.activeMinutes, 0);
   const personDays = ranked.reduce((sum, r) => sum + r.daysActive, 0);
   return { ranked, most, least, notSeen, total, perPersonDay: personDays ? Math.round(total / personDays) : null };
+}
+
+export type MissingTime = Who & { reasons: string[] };
+
+/**
+ * People whose time is known to be incomplete (product owner 2026-12-23: "you are not able to capture some people
+ * usage"), so a low figure is not held against them: work saved with no time, or long after the last recorded minute
+ * (Audit Core), or seen signed in (Security, where given) with no time at all.
+ */
+export function missingTime(
+  people: EngagementPerson[], range: { from: string; to: string }, lastSeen?: (actorId: string) => string | null | undefined,
+): MissingTime[] {
+  return people.flatMap((p) => {
+    const reasons = (p.recordingGaps ?? []).map((g) => (g.kind === 'NO_TIME'
+      ? `${dayText(g.day)}: work saved${g.lastWork ? ` up to ${g.lastWork}` : ''}, no time recorded`
+      : `${dayText(g.day)}: time recorded only up to ${g.lastActive}, work saved up to ${g.lastWork}`));
+    const seen = reasons.length || p.totals.activeMinutes ? null : lastSeen?.(p.actorId);
+    const day = seen ? istDate(Date.parse(seen)) : '';
+    if (day && day >= range.from && day <= range.to) reasons.push(`${dayText(day)}: signed in, no time recorded`);
+    return reasons.length ? [{ ...who(p), reasons }] : [];
+  });
 }
 
 /** The person with the highest count, or null when nobody has any. */

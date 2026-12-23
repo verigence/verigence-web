@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import SectionCard from '../../../components/SectionCard';
-import { getEngagement } from '../../../services/audit-core/taskManager';
+import { getEngagement, OUTSIDE_PROJECT } from '../../../services/audit-core/taskManager';
 import { getUsageReport, type UsagePerson } from '../../../services/security/usageDetail';
 import { formatWhenIst } from '../../announcements/announcementLogic';
 import PersonDayPanel from '../../task-manager/PersonDayPanel';
 import { addDays, istToday, minutesText, roleLabel } from '../../task-manager/tmFormat';
 import { reasonLabel } from '../loginActivity/loginActivityLogic';
+import { deviceText } from '../deviceText';
 import { platformLabel, quickAddressChanges, SWITCH_WINDOW_MINUTES } from './usageDetailLogic';
 
 const MAX_DAYS = 93;
@@ -27,8 +28,10 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
     enabled: rangeOk,
     retry: false,
   });
-  const projects = report.data?.projects ?? [];
+  // Time with no Project open (myHR, administration) is kept apart (2026-12-23).
+  const projects = report.data ? [...report.data.projects, { tenantId: OUTSIDE_PROJECT, name: 'Outside a Project (myHR, administration)', role: '' }] : [];
   const tenantId = projects.some((p) => p.tenantId === pickedProject) ? pickedProject : projects[0]?.tenantId ?? '';
+  const role = projects.find((p) => p.tenantId === tenantId)?.role;
   const usage = useQuery({
     queryKey: ['tm-engagement', 'admin', tenantId, range.from, range.to, 'day'],
     queryFn: () => getEngagement('admin', tenantId, range.from, range.to, 'day', accessToken),
@@ -42,6 +45,8 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
   const signIns = report.data?.signIns ?? [];
   const ok = signIns.filter((s) => s.outcome === 'SUCCESS').length;
   const changes = quickAddressChanges(signIns);
+  const opens = report.data?.opens ?? [];
+  const reopened = opens.reduce((sum, o) => sum + o.times, 0);
 
   return (
     <>
@@ -63,7 +68,7 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
         {report.data ? (
           <dl className="tm-tiles">
             <div><dt>IP addresses</dt><dd>{report.data.addresses.length}</dd></div>
-            <div><dt>Sign-ins</dt><dd>{ok}</dd><span>{signIns.length - ok} refused</span></div>
+            <div><dt>Sign-ins</dt><dd>{ok}</dd><span>{signIns.length - ok} refused{reopened ? ` · reopened ${reopened} time${reopened === 1 ? '' : 's'} without password` : ''}</span></div>
             <div><dt>Active time</dt><dd>{mine ? minutesText(mine.totals.activeMinutes) : '—'}</dd><span>{mine ? `on ${mine.totals.daysActive} day${mine.totals.daysActive === 1 ? '' : 's'}` : ''}</span></div>
             <div><dt>Times used</dt><dd>{mine ? mine.totals.sessions : '—'}</dd><span>a break of 30 minutes starts a new one</span></div>
           </dl>
@@ -100,7 +105,6 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
 
       {report.data ? (
         <SectionCard title="Time and screens by day" description="Open a day to see the screens and tabs used and the minutes on each.">
-          {!tenantId ? <p>This person has no role in a Project, so no time is recorded.</p> : null}
           {usage.isLoading && tenantId ? <p>Loading…</p> : null}
           {usage.isError ? <div className="uc01-admin-message uc01-admin-message--error" role="alert">Time could not be loaded. {messageOf(usage.error)}</div> : null}
           {usage.data && used.length === 0 ? <p>No use recorded in these days.</p> : null}
@@ -123,7 +127,7 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
               </table>
             </div>
           ) : null}
-          {projects.length > 0 ? <p className="ud-role">Role: {roleLabel(projects.find((p) => p.tenantId === tenantId)?.role.toUpperCase())}</p> : null}
+          {role ? <p className="ud-role">Role: {roleLabel(role.toUpperCase())}</p> : null}
         </SectionCard>
       ) : null}
 
@@ -143,8 +147,28 @@ export default function UsagePersonReport({ person, accessToken }: { person: Usa
                   <tr key={`${s.at}-${i}`}>
                     <td data-label="When">{formatWhenIst(s.at)}</td>
                     <td data-label="Result">{s.outcome === 'SUCCESS' ? 'Signed in' : `Refused: ${reasonLabel(s.reason) || 'no reason given'}`}</td>
-                    <td data-label="Device">{platformLabel(s.platform)}{s.deviceType === 'MOBILE' ? ' app' : ''}{s.appVersion ? ` ${s.appVersion}` : ''}</td>
+                    <td data-label="Device">{deviceText(s)}</td>
                     <td className="ud-last" data-label="IP address"><span className="ud-ip">{s.ip ?? '—'}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+      ) : null}
+
+      {opens.length > 0 ? (
+        <SectionCard title="Reopened without password" description="Kept signed in: one line a day for each device.">
+          <div className="uc01-admin-table-wrap ud-scroll">
+            <table className="uc01-admin-table">
+              <thead><tr><th>First that day</th><th>Last that day</th><th>Times</th><th>Device</th></tr></thead>
+              <tbody>
+                {opens.map((o) => (
+                  <tr key={`${o.firstAt}-${o.lastAt}`}>
+                    <td data-label="First that day">{formatWhenIst(o.firstAt)}</td>
+                    <td data-label="Last that day">{formatWhenIst(o.lastAt)}</td>
+                    <td data-label="Times">{o.times}</td>
+                    <td className="ud-last" data-label="Device">{deviceText(o)}</td>
                   </tr>
                 ))}
               </tbody>

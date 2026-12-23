@@ -8,11 +8,13 @@ import {
   STATE_LABEL,
   STATE_ORDER,
   countByState,
+  howText,
   reasonLabel,
   reportCsv,
   visiblePeople,
   type ViewFilter,
 } from '../features/admin/loginActivity/loginActivityLogic';
+import { deviceText } from '../features/admin/deviceText';
 import { getLoginActivity, type LoginPerson } from '../services/security/loginActivity';
 import { useSessionStore } from '../store/sessionStore';
 import '../styles/login-activity.css';
@@ -78,11 +80,23 @@ export default function AdminLoginActivityPage() {
               <span className={`la-state la-state--${p.state}`}>{STATE_LABEL[p.state]}</span>
             </div>
             <ul className="la-facts">
-              <li>Signed in: {p.loginsOk} time{p.loginsOk === 1 ? '' : 's'}{p.loginsOk > 0 ? ` (first ${formatWhenIst(p.firstLoginAt)}, last ${formatWhenIst(p.lastLoginAt)})` : ''}</li>
-              <li>On the app: {p.appLogins}{p.appVersion ? ` (version ${p.appVersion})` : ''} · On the web: {p.webLogins}</li>
+              {p.lastSeenAt ? <li>Last seen: <strong>{formatWhenIst(p.lastSeenAt)}</strong></li> : null}
+              <li>Signed in with password: {p.loginsOk} time{p.loginsOk === 1 ? '' : 's'}{p.loginsOk > 0 ? ` (first ${formatWhenIst(p.firstLoginAt)}, last ${formatWhenIst(p.lastLoginAt)})` : ''}</li>
+              <li>On the app: {p.appLogins}{p.appVersion ? ` (version ${p.appVersion})` : ''} · On the web: {p.webLogins}{p.phoneWebLogins ? ` (${p.phoneWebLogins} from a phone browser)` : ''}</li>
+              {p.opens ? <li>Reopened without password (kept signed in): {p.opens} time{p.opens === 1 ? '' : 's'}{p.appOpens ? `, ${p.appOpens} on the app` : ''}</li> : null}
               <li>Downloaded the app: {p.downloads} time{p.downloads === 1 ? '' : 's'}{p.downloads > 0 ? ` (last ${formatWhenIst(p.lastDownloadAt)}${p.lastDownloadVersion ? `, version ${p.lastDownloadVersion}` : ''})` : ''}</li>
               <li>Could not sign in: {p.loginsFailed} time{p.loginsFailed === 1 ? '' : 's'}{p.lastOutcome === 'FAILED' ? ` · last try ${formatWhenIst(p.lastAttemptAt)}: ${reasonLabel(p.lastReason)}` : ''}</li>
             </ul>
+            {p.recentLogins?.length ? (
+              <details className="la-recent">
+                <summary>Last {p.recentLogins.length === 1 ? 'login' : `${p.recentLogins.length} logins`} and device</summary>
+                <ol>
+                  {p.recentLogins.map((l, i) => (
+                    <li key={`${l.at}-${i}`}><span>{formatWhenIst(l.at)}</span><span>{howText(l)}</span><span>{deviceText(l)}</span></li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
           </div>
         ))}
       </SectionCard>

@@ -3,6 +3,8 @@
  * for, the addresses (IPs) they use Verigence from and their sign-ins. Off for everyone by default. SuperAdmin only.
  */
 
+import type { DeviceUsed } from '../../features/admin/deviceText';
+
 const securityBaseUrl = (import.meta.env.VITE_SECURITY_BASE_URL?.trim() ?? '').replace(/\/$/, '');
 const BASE = '/security/v1/admin/usage-detail';
 
@@ -29,13 +31,18 @@ export interface UsageAddress {
   otherPeople: number;
 }
 
-export interface UsageSignIn {
+/** "Keep me signed in": reopened without a password. One a day for each device. */
+export interface UsageOpen extends DeviceUsed {
+  day: string;
+  times: number;
+  firstAt: string;
+  lastAt: string;
+}
+
+export interface UsageSignIn extends DeviceUsed {
   at: string;
   outcome: 'SUCCESS' | 'FAILED';
   reason: string | null;
-  deviceType: string | null;
-  platform: string | null;
-  appVersion: string | null;
   ip: string | null;
 }
 
@@ -45,6 +52,7 @@ export interface UsageReport {
   to: string;
   addresses: UsageAddress[];
   signIns: UsageSignIn[];
+  opens?: UsageOpen[];
   projects: Array<{ tenantId: string; name: string; role: string }>;
 }
 

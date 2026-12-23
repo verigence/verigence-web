@@ -116,3 +116,5 @@ i.tm-block { min-width: 12px; height: 12px; padding: 0; vertical-align: middle; 
 .app-installs__history td { background: var(--p2w-review-bg, #edf3ff); }
 .app-installs__history ul { margin: 0; padding: 4px 0 4px 18px; display: grid; gap: 4px; }
 .app-installs__history li { display: flex; gap: 10px; align-items: baseline; }
+.tm-missing { max-height: 320px; overflow-y: auto; }
+.tm-missing td { vertical-align: top; white-space: normal; }

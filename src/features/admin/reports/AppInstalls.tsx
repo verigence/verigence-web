@@ -18,7 +18,7 @@ import {
  *   - what they DOWNLOADED: every download is recorded, so the history is the
  *     list of downloads with the version each one handed out;
  *   - what they are RUNNING: the app reports its own version at every
- *     sign-in, which is the one that matters for "are they on the latest".
+ *     sign-in and reopening, which is the one that matters for "are they on the latest".
  * A person can have downloaded a new version and not opened it yet.
  */
 
@@ -178,7 +178,7 @@ export default function AppInstalls({ accessToken }: { accessToken?: string }) {
               <th scope="col">Running</th>
               <th scope="col">Last download</th>
               <th scope="col" className="is-num">Downloads</th>
-              <th scope="col">Last app sign-in</th>
+              <th scope="col">Last on the app</th>
               <th scope="col"><span className="ar-sr">History</span></th>
             </tr>
           </thead>
@@ -221,11 +221,11 @@ export default function AppInstalls({ accessToken }: { accessToken?: string }) {
                       ) : <span className="ar-muted">Never</span>}
                     </td>
                     <td data-label="Downloads" className="is-num">{person.downloads || '—'}</td>
-                    <td data-label="Last app sign-in">
-                      {person.appLogins ? (
-                        <span className="ar-version" title={when(person.lastLoginAt)}>
-                          <b>{ago(person.lastLoginAt)}</b>
-                          <small>{person.appLogins} app sign-in{person.appLogins === 1 ? '' : 's'}</small>
+                    <td data-label="Last on the app">
+                      {person.appLogins || person.appOpens ? (
+                        <span className="ar-version" title={when(person.lastAppSeenAt ?? null)}>
+                          <b>{ago(person.lastAppSeenAt ?? null)}</b>
+                          <small>{person.appLogins} sign-in{person.appLogins === 1 ? '' : 's'}{person.appOpens ? `, ${person.appOpens} reopening${person.appOpens === 1 ? '' : 's'}` : ''}</small>
                         </span>
                       ) : <span className="ar-muted">—</span>}
                     </td>

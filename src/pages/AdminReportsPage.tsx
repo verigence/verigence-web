@@ -18,6 +18,7 @@ import LocationAwayReport from '../features/dealguard-presence/LocationAwayRepor
 import LocationChecksLog from '../features/dealguard-presence/LocationChecksLog';
 import EngagementDashboard from '../features/task-manager/EngagementDashboard';
 import PcDayView from '../features/task-manager/PcDayView';
+import { OUTSIDE_PROJECT } from '../services/audit-core/taskManager';
 import { listProjects } from '../services/audit-core/uc02Admin';
 import { getLoginActivity, type LoginPerson } from '../services/security/loginActivity';
 import { useSessionStore } from '../store/sessionStore';
@@ -79,10 +80,12 @@ function reportOf(value: string | null): ReportKey {
 
 export default function AdminReportsPage() {
   const accessToken = useSessionStore((state) => state.accessToken);
-  const [tenantId, setTenantId] = useState('');
+  const [picked, setTenantId] = useState('');
   const [locationView, setLocationView] = useState<'checks' | 'away'>('checks');
   const [params, setParams] = useSearchParams();
   const reportKey = reportOf(params.get('tab'));
+  // Only the time report has anything outside a Project.
+  const tenantId = picked === OUTSIDE_PROJECT && reportKey !== 'engagement' ? '' : picked;
   const setReportKey = (key: ReportKey) => setParams({ tab: key }, { replace: true });
 
   const projectsQuery = useQuery({
@@ -117,7 +120,7 @@ export default function AdminReportsPage() {
   const report = REPORTS.find((r) => r.key === reportKey) ?? REPORTS[0];
 
   return (
-    <section className="admin-landing screen-stack">
+    <section className="admin-landing screen-stack ar-page">
       <PageHeader
         eyebrow="Administration · Reports"
         title="Reports"
@@ -142,6 +145,7 @@ export default function AdminReportsPage() {
               {(projectsQuery.data ?? []).map((p) => (
                 <option key={p.tenantId} value={p.tenantId}>{p.projectName} · {p.projectCode}</option>
               ))}
+              {reportKey === 'engagement' ? <option value={OUTSIDE_PROJECT}>Outside a Project (myHR, administration)</option> : null}
             </select>
           </label>
           {projectsQuery.isError && reportKey !== 'app' && reportKey !== 'performance' ? <div className="uc01-admin-message uc01-admin-message--error">Projects could not be loaded.</div> : null}

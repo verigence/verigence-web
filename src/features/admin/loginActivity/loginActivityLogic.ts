@@ -1,4 +1,6 @@
-import type { LoginPerson, LoginState } from '../../../services/security/loginActivity';
+import type { LoginPerson, LoginState, RecentLogin } from '../../../services/security/loginActivity';
+import { formatWhenIst } from '../../announcements/announcementLogic';
+import { deviceText } from '../deviceText';
 import { sortByName } from '../../../utils/sortByName';
 
 export const STATE_ORDER: LoginState[] = ['APP_SIGNED_IN', 'DOWNLOADED', 'WEB_ONLY', 'TRIED_FAILED', 'NOT_TRIED'];
@@ -51,6 +53,11 @@ export function visiblePeople(people: readonly LoginPerson[], filter: ViewFilter
   return sortByName(kept, (person) => person.name);
 }
 
+export const howText = (login: RecentLogin): string => (login.how === 'SIGN_IN' ? 'Signed in' : 'Reopened (kept signed in)');
+
+const recentText = (person: LoginPerson): string => (person.recentLogins ?? [])
+  .map((l) => `${formatWhenIst(l.at)} ${howText(l)}: ${deviceText(l)}`).join(' | ');
+
 const csvCell = (value: string | number | null | undefined): string => {
   const text = value === null || value === undefined ? '' : String(value);
   // A cell that starts like a formula is read as one by spreadsheets: keep it as plain text.
@@ -63,11 +70,13 @@ export function reportCsv(people: readonly LoginPerson[]): string {
     'Name', 'Email', 'Employee', 'Status', 'Signed in OK', 'Failed tries', 'App sign-ins', 'Web sign-ins',
     'First sign-in', 'Last sign-in', 'Last try', 'Last try result', 'Reason', 'App version',
     'Downloads', 'First download', 'Last download', 'Version downloaded',
+    'Web sign-ins from a phone browser', 'Reopened without password', 'Last seen', 'Last 5 logins',
   ];
   const rows = people.map((p) => [
     p.name, p.email, p.isEmployee ? 'Yes' : 'No', STATE_LABEL[p.state], p.loginsOk, p.loginsFailed, p.appLogins, p.webLogins,
     p.firstLoginAt, p.lastLoginAt, p.lastAttemptAt, p.lastOutcome, reasonLabel(p.lastReason), p.appVersion,
     p.downloads, p.firstDownloadAt, p.lastDownloadAt, p.lastDownloadVersion,
+    p.phoneWebLogins, p.opens, p.lastSeenAt, recentText(p),
   ]);
   return [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }

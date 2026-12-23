@@ -1,0 +1,11 @@
+.ud-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ud-tools input[type='search'] { flex: 1 1 220px; min-height: 40px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; }
+.ud-tools label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.ud-scroll { max-height: 440px; overflow: auto; }
+.ud-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.ud-filters label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; color: #344054; }
+.ud-filters input, .ud-filters select { min-height: 40px; padding: 0 10px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
+.ud-ip { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ud-note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #b54708; background: #fffaeb; color: #7a2e0e; font-size: 13px; }
+.ud-role { margin: 10px 0 0; font-size: 12px; color: #66717d; }
+@media (max-width: 760px) { .uc01-admin-table td.ud-last:last-child { display: grid; } }

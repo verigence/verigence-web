@@ -12,6 +12,8 @@ The app's build number is added by the release workflow and is not written here.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-23
+
 ### Changed
 - **Time on Verigence**: the app sends your time every 15 minutes and when you leave it, only what is new, and keeps what it could not send for up to 7 days. Long, busy days are no longer cut short, and time in My HR counts too.
 - **Sign-in**: the app tells Verigence which phone and Android version it runs on.

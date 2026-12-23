@@ -8,4 +8,14 @@
 .ud-ip { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ud-note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #b54708; background: #fffaeb; color: #7a2e0e; font-size: 13px; }
 .ud-role { margin: 10px 0 0; font-size: 12px; color: #66717d; }
+.ud-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #475467; margin-left: 8px; }
+.ud-note--first { margin: 0 0 12px; }
+.ud-place { align-items: flex-end; margin: 14px 0 0; }
+.ud-place input { width: 200px; max-width: 100%; }
+.ud-place .uc01-admin-button { min-height: 40px; }
+.ud-role + .uc01-admin-table-wrap { margin-top: 14px; }
 @media (max-width: 760px) { .uc01-admin-table td.ud-last:last-child { display: grid; } }
+@media (max-width: 760px) {
+  .ud-switch { margin-left: 0; margin-right: 8px; }
+  .ud-place label, .ud-place input, .ud-place select, .ud-place .uc01-admin-button { width: 100%; }
+}

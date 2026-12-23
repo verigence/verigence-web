@@ -46,10 +46,10 @@ export function appInstallsCsv(
   people: readonly LoginPerson[], stateLabel: Record<LoginPerson['state'], string>,
 ): string {
   const head = ['Name', 'E-mail', 'Status', 'Downloads', 'First download', 'Last download',
-    'Version downloaded', 'Version running', 'Last app sign-in', 'App sign-ins'];
+    'Version downloaded', 'Version running', 'Last on the app', 'App sign-ins', 'Reopened on the app'];
   const body = people.map((p) => [
     p.name, p.email, stateLabel[p.state], p.downloads, p.firstDownloadAt, p.lastDownloadAt,
-    p.lastDownloadVersion, p.appVersion, p.appLogins ? p.lastLoginAt : null, p.appLogins,
+    p.lastDownloadVersion, p.appVersion, p.lastAppSeenAt ?? null, p.appLogins, p.appOpens ?? 0,
   ].map(cell).join(','));
   return [head.join(','), ...body].join('\n');
 }

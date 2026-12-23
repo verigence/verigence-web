@@ -1,11 +1,6 @@
 import type { UsagePerson, UsageSignIn } from '../../../services/security/usageDetail';
 
-const PLATFORM: Record<string, string> = {
-  WINDOWS: 'Windows', MACOS: 'Mac', LINUX: 'Linux', ANDROID: 'Android', IOS: 'iPhone / iPad',
-};
-
-export const platformLabel = (platform: string | null | undefined): string =>
-  (platform ? PLATFORM[platform] ?? platform : 'Not known');
+export { platformLabel } from '../deviceText';
 
 const isOn = (p: UsagePerson) => p.enabled || p.locationCheck;
 

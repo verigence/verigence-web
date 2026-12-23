@@ -94,10 +94,10 @@ describe('time on Verigence tally', () => {
     expect(day.firstActiveAt).toBe(new Date(T0 + 5_000).toISOString());
   });
 
-  it('drops days older than yesterday and survives bad storage', () => {
+  it('keeps unsent days and survives bad storage', () => {
     let tally = record(emptyTally(), T0 - 3 * 86_400_000, 'A');
     tally = record(tally, T0, 'A');
-    expect(tally.days.map((d) => d.date)).toEqual(['2026-11-02']);
+    expect(tally.days.map((d) => d.date)).toEqual(['2026-10-30', '2026-11-02']);
     expect(parseTally('{not json')).toEqual(emptyTally());
   });
 });

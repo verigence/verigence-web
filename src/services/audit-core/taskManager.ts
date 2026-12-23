@@ -294,10 +294,17 @@ export function getActivitySettings(tenantId: string, accessToken?: string) {
     `/p2/v1/tenants/${encodeURIComponent(tenantId)}/activity/settings`, { accessToken, cache: 'no-store', timeoutMs: 8_000 });
 }
 
-/** The send also returns the current reading window, so a change reaches the app within a minute. */
-export function postActivity(tenantId: string, payload: ActivityPayload, accessToken?: string) {
-  return auditCoreRequest<{ recorded: boolean; readingWindowMinutes?: number }>(`/p2/v1/tenants/${encodeURIComponent(tenantId)}/activity`, {
-    method: 'POST', accessToken, body: JSON.stringify(payload), keepalive: true,
+/** Time with no Project open (myHR, administration) is kept under this instead of a Project's id. */
+export const OUTSIDE_PROJECT = 'outside-project';
+
+/**
+ * The send also returns the current reading window, so a change reaches the app with the next one. `leaving` lets it
+ * finish after the page is gone; a browser refuses such a message above 64 KB, so only small ones are sent (activitySend).
+ */
+export function postActivity(tenantId: string, payload: ActivityPayload, accessToken?: string, leaving = false) {
+  const path = tenantId === OUTSIDE_PROJECT ? '/p2/v1/me/activity' : `/p2/v1/tenants/${encodeURIComponent(tenantId)}/activity`;
+  return auditCoreRequest<{ recorded: boolean; readingWindowMinutes?: number }>(path, {
+    method: 'POST', accessToken, body: JSON.stringify(payload), keepalive: leaving, timeoutMs: 30_000,
   });
 }
 
@@ -359,7 +366,11 @@ export type EngagementPerson = {
   periods: EngagementPersonPeriod[];
   /** Days with time on Verigence: first and last activity; absent from servers older than 2026-10-27. */
   days?: EngagementDay[];
+  /** Days whose time cannot be right: work saved with no time, or long after the last recorded minute (2026-12-23). */
+  recordingGaps?: RecordingGap[];
 };
+
+export type RecordingGap = { day: string; kind: 'NO_TIME' | 'STOPPED_EARLY'; lastActive: string | null; lastWork: string | null };
 
 /** CLICKING_AROUND (2026-11-16): no output, active, and more screen changes than the SuperAdmin setting. */
 export type BlockState = 'WORKING' | 'CLICKING_AROUND' | 'ACTIVE_NO_OUTPUT' | 'IDLE' | 'AWAY';

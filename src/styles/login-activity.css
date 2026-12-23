@@ -16,3 +16,8 @@
 .la-state--TRIED_FAILED { background: #fef3f2; color: #b42318; }
 .la-facts { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: #475467; }
 .la-facts li { margin: 2px 0; }
+.la-recent { margin-top: 6px; font-size: 13px; }
+.la-recent summary { min-height: 32px; line-height: 32px; color: #0b4f6c; font-weight: 600; cursor: pointer; }
+.la-recent ol { margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid #eef1f4; }
+.la-recent li { display: grid; grid-template-columns: 170px 210px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #eef1f4; color: #344054; }
+@media (max-width: 700px) { .la-recent li { grid-template-columns: minmax(0, 1fr); gap: 1px; } }

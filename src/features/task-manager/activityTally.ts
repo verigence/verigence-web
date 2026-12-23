@@ -83,11 +83,11 @@ export function classify(now: number, visible: boolean, lastClickAt: number, las
   return 'I';
 }
 
-/** Record the state of the current minute; the busiest state wins. Keeps today and yesterday only. */
+/** Record the state of the current minute; the busiest state wins. Days already sent are dropped by activitySend.trim. */
 export function record(tally: StoredTally, now: number, state: MinuteState): StoredTally {
   const date = istDate(now);
   const minute = String(istMinute(now));
-  const days = tally.days.filter((d) => d.date >= istDate(now - 86_400_000));
+  const days = [...tally.days];
   let day = days.find((d) => d.date === date);
   if (!day) {
     day = { date, minutes: {} };
@@ -155,7 +155,7 @@ const MAX_VISITS = 3000;
 /** Note the screen just opened; the same screen twice in a row is one visit. */
 export function recordVisit(tally: StoredTally, now: number, screen: string, journeyId?: string | null): StoredTally {
   const date = istDate(now);
-  const days = tally.days.filter((d) => d.date >= istDate(now - 86_400_000));
+  const days = [...tally.days];
   let day = days.find((d) => d.date === date);
   if (!day) {
     day = { date, minutes: {} };

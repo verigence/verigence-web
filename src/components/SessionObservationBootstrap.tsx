@@ -9,6 +9,7 @@ import {
 } from '../services/security/sessionObservation';
 import { useSessionStore } from '../store/sessionStore';
 
+const LOCATION_WAIT_MS = 30_000;
 const observedSecuritySessions = new Set<string>();
 const observationInFlight = new Map<string, Promise<Awaited<ReturnType<typeof observeHumanSession>> | undefined>>();
 
@@ -43,7 +44,11 @@ export default function SessionObservationBootstrap() {
         let geo: Parameters<typeof observeHumanSession>[3];
 
         try {
-          const location = await getCurrentLocation();
+          // A location question nobody answers must not wait for ever: the session was then never registered (2026-12-23).
+          const location = await Promise.race([
+            getCurrentLocation(),
+            new Promise<never>((_resolve, reject) => { window.setTimeout(() => reject({ code: 'TIMEOUT' }), LOCATION_WAIT_MS); }),
+          ]);
           status = 'AVAILABLE';
           geo = {
             latitude: location.latitude,

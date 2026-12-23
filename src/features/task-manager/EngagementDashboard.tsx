@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import SectionCard from '../../components/SectionCard';
 import {
-  getEngagement, type EngagementCell, type EngagementPeriod, type EngagementPerson, type TaskManagerMode,
+  getEngagement, OUTSIDE_PROJECT, type EngagementCell, type EngagementPeriod, type EngagementPerson, type TaskManagerMode,
 } from '../../services/audit-core/taskManager';
 import type { LoginPerson } from '../../services/security/loginActivity';
 import { SOURCE_LABELS, sourcesText } from './activityTally';
 import PersonDayPanel from './PersonDayPanel';
-import { dayLeaders, dayText, istClock, sourceShareText, timeRanking, topBy, type Stamp, type TimeRow } from './engagementHighlights';
+import { dayLeaders, dayText, istClock, missingTime, sourceShareText, timeRanking, topBy, type Stamp, type TimeRow } from './engagementHighlights';
 import { addDays, istToday, minutesText, personName, roleLabel } from './tmFormat';
 import '../../styles/task-manager.css';
 
@@ -148,8 +148,8 @@ function productiveWarn(c: EngagementCell): boolean {
 
 function signInText(login?: LoginPerson): ReactNode {
   if (!login) return '—';
-  return <span title={`Last sign-in ${login.lastLoginAt ? new Date(login.lastLoginAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}`}>
-    {login.loginsOk}<span className="p2w-muted"> ({login.webLogins} web · {login.appLogins} app)</span>
+  return <span title={`Last seen ${login.lastSeenAt ?? login.lastLoginAt ? new Date((login.lastSeenAt ?? login.lastLoginAt)!).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}`}>
+    {login.loginsOk}<span className="p2w-muted"> ({login.webLogins} web · {login.appLogins} app{login.opens ? ` · ${login.opens} reopened` : ''})</span>
   </span>;
 }
 
@@ -185,6 +185,10 @@ export default function EngagementDashboard({ mode, tenantId, accessToken, login
   const team = useMemo(() => summarise(people), [people]);
   const days = useMemo(() => dayLeaders(people), [people]);
   const ranking = useMemo(() => timeRanking(people), [people]);
+  const missing = useMemo(
+    () => missingTime(people, range, logins ? (id) => logins.get(id)?.lastSeenAt : undefined),
+    [people, range, logins],
+  );
   const showSignIns = Boolean(logins);
 
   const choosePeriod = (next: EngagementPeriod) => {
@@ -257,6 +261,28 @@ export default function EngagementDashboard({ mode, tenantId, accessToken, login
             </SectionCard>
           </div>
 
+          {missing.length ? (
+            <SectionCard>
+              <div className="p2w-card__title">
+                <h3>Time not fully recorded · {missing.length} {missing.length === 1 ? 'person' : 'people'}</h3>
+                <p className="p2w-muted">Their time below is too low: Verigence did not record all of it. Do not judge these days by time.</p>
+              </div>
+              <div className="p2dr-scroll tm-missing">
+                <table className="p2dr-table">
+                  <thead><tr><th>Person</th><th>Days</th></tr></thead>
+                  <tbody>
+                    {missing.map((m) => (
+                      <tr key={m.actorId}>
+                        <td>{personName(m.name, m.actorId)}<span className="p2w-muted"> · {roleLabel(m.role)}</span></td>
+                        <td>{m.reasons.map((reason) => <div key={reason}>{reason}</div>)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </SectionCard>
+          ) : null}
+
           <SectionCard>
             <div className="p2w-card__title">
               <h3>Everyone · most time first</h3>
@@ -287,7 +313,7 @@ export default function EngagementDashboard({ mode, tenantId, accessToken, login
                     const t = p.totals;
                     return (
                       <tr key={p.actorId}>
-                        <td>{personName(p.name, p.actorId)}<span className="p2w-muted"> · {roleLabel(p.role)}{p.activeInProject ? '' : ' (no longer mapped)'}</span></td>
+                        <td>{personName(p.name, p.actorId)}<span className="p2w-muted"> · {roleLabel(p.role)}{p.activeInProject || tenantId === OUTSIDE_PROJECT ? '' : ' (no longer mapped)'}</span></td>
                         <td className={t.activeMinutes ? '' : 'tm-warn'}>{t.activeMinutes ? minutesText(t.activeMinutes) : 'Not seen'}</td>
                         <td>{show(t.efficacy.avgActiveMinutesPerDayActive, minutesText)}</td>
                         <td>{t.daysActive}<span className="p2w-muted"> / {t.workingDays}</span></td>

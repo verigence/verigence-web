@@ -13,6 +13,8 @@ The app's build number is added by the release workflow and is not written here.
 ## [Unreleased]
 
 ### Changed
+- **Time on Verigence**: the app sends your time every 15 minutes and when you leave it, only what is new, and keeps what it could not send for up to 7 days. Long, busy days are no longer cut short, and time in My HR counts too.
+- **Sign-in**: the app tells Verigence which phone and Android version it runs on.
 - **My HR**: the My HR tab shows only for people who have an HR record. A Team Lead, Project Manager or Executive without one no longer sees it. HR, Finance, the CEO and SuperAdmin keep it.
 - **Deal – discounts**: a discount line now says the same thing as the Excess discount list and the Audit Summary. "More than entitled" shows only where the list counts it as excess; other lines say why they are not judged as excess (entitlement not known, NDC reading in doubt, excess unless insurance was in-house) or that the scheme's free accessories were charged and taken off.
 - **Excess discount**: cash above the scheme's cash offer is excess and shows why on the row. The separate "Kit given as cash" list is removed; those rows are in "Over entitlement".

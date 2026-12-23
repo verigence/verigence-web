@@ -194,3 +194,12 @@ small.is-info { color: var(--ar-info); }
 .ar-version-projects { display: grid; gap: 10px; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--ar-line); }
 .ar-version-projects h3 { margin: 0; font-size: 1rem; }
 .ar-version-projects__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* The Reports page only (2026-12-23): the report tabs wrap as whole words, and the cards keep a gap. */
+.ar-page .uc01-admin-config-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  .ar-page .uc01-admin-config-card .p2w-segment { flex-wrap: wrap; max-width: 100%; }
+  .ar-page .p2w-segment button { white-space: nowrap; flex: 0 0 auto; }
+}
+.ar-page .uc03-booking-field[hidden] { display: none; }
+.ar-page .tm-utilisation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }

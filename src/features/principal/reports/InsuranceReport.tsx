@@ -4,7 +4,7 @@ import { barOption, SERIES, TONE, topBy } from '../../insights/charts/chartOptio
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, monthLabel, percent, rupees, rupeesShort, shortOutlet, signed } from '../../insights/insightFormat';
 import { CellBar, DataTable, GroupName, Section, Switcher, Tiles, type Column } from '../../insights/InsightParts';
-import { categoryName, categorySplitOption, dealerCategoryOption } from '../../insights/vehicleCategory';
+import { categorySplitOption, dealerCategoryOption } from '../../insights/vehicleCategory';
 import type { DeliveredInsuranceInsight, InsuranceRow, OutsideAgentRow } from '../../../services/audit-core/uc03PrincipalInsights';
 
 const GROUPS = [
@@ -109,12 +109,11 @@ export default function InsuranceReport({ data }: { data: DeliveredInsuranceInsi
 
       <div className="ins-grid">
         <Section title="Insurance by vehicle category: PV, CV and EV"
-                 description="Each bar is that category's deliveries with a statement: in-house, outside (a policy on file), or no policy on file.">
+                 description="Passenger, commercial and electric vehicles apart: each bar is that category's deliveries with a statement, insured in-house, outside (a policy on file), or with no policy on file.">
           <Chart label="Insurance share by vehicle category" height={300}
                  empty="No delivery with a statement in this period."
                  option={categorySplitOption(categories.map((row) => ({
-                   label: categoryName(row, data.categoryNames), deals: row.deals, inhouse: row.inhouse,
-                   outside: row.outside - row.noPolicy, noPolicy: row.noPolicy })))} />
+                   label: row.label, deals: row.deals, inhouse: row.inhouse, outside: row.outside - row.noPolicy, noPolicy: row.noPolicy })))} />
         </Section>
         <Section title="In-house share by dealership and category" description="Each dealership's PV, CV and EV side by side.">
           <Chart label="In-house insurance share by dealership and vehicle category" height={300}

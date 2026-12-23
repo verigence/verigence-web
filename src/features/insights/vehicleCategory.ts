@@ -8,12 +8,6 @@ import { barOption, TONE } from './charts/chartOptions';
 export const CATEGORY_COLOR: Record<string, string> = { PV: '#6929c4', CV: '#009d9a', EV: '#198038' };
 const CATEGORY_ORDER = ['PV', 'CV', 'EV'];
 
-/** "PV · Passenger vehicles"; a row with no category keeps its own label. */
-export function categoryName(row: { key: string; label: string }, names?: Record<string, string>): string {
-  const name = names?.[row.key];
-  return name ? `${row.label} · ${name}` : row.label;
-}
-
 const share = (part: number, whole: number) => (whole ? Math.round((part / whole) * 1000) / 10 : 0);
 
 export interface CategorySplit { label: string; deals: number; inhouse: number; outside: number; noPolicy: number }
@@ -22,7 +16,7 @@ export interface CategorySplit { label: string; deals: number; inhouse: number; 
 export function categorySplitOption(rows: CategorySplit[]) {
   if (!rows.some((row) => row.deals > 0)) return null;
   return barOption({
-    horizontal: true, percent: true, labelWidth: 220,
+    horizontal: true, percent: true, labelWidth: 150,
     categories: rows.map((row) => `${row.label} (${new Intl.NumberFormat('en-IN').format(row.deals)})`),
     series: [
       { name: 'In-house', data: rows.map((row) => share(row.inhouse, row.deals)), color: TONE.primary },

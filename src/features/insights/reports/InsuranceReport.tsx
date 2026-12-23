@@ -8,7 +8,7 @@ import {
   DataTable, GROUPING_NAME, GroupName, JourneyLink, Legend, MeterList, Section, SegmentBar, Switcher, Tiles,
   type Column,
 } from '../InsightParts';
-import { categoryName, categorySplitOption, dealerCategoryOption } from '../vehicleCategory';
+import { categorySplitOption, dealerCategoryOption } from '../vehicleCategory';
 
 const GROUPS = [
   { value: 'outlets', label: 'Outlet' },
@@ -121,10 +121,10 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
 
       <div className="ins-grid">
         <Section title="Insurance by vehicle category: PV, CV and EV"
-                 description="Each bar is that category's deals with a statement, by where the policy was placed.">
+                 description="Passenger, commercial and electric vehicles apart: each bar is that category's deals with a statement, by where the policy was placed.">
           <Chart label="Insurance channel share by vehicle category" height={300}
                  empty="No deal with an account statement matches these filters."
-                 option={categorySplitOption(categories.map((row) => ({ ...row, label: categoryName(row, data.categoryNames) })))} />
+                 option={categorySplitOption(categories)} />
         </Section>
         <Section title="In-house share by dealership and category" description="Each dealership's PV, CV and EV side by side.">
           <Chart label="In-house insurance share by dealership and vehicle category" height={300}

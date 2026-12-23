@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { categoryName, categorySplitOption, dealerCategoryOption } from '../vehicleCategory';
+import { categorySplitOption, dealerCategoryOption } from '../vehicleCategory';
 
 describe('insurance by vehicle category', () => {
-  it('names a category in full beside its short name', () => {
-    const names = { PV: 'Passenger vehicles' };
-    expect(categoryName({ key: 'PV', label: 'PV' }, names)).toBe('PV · Passenger vehicles');
-    expect(categoryName({ key: '-', label: 'Category not set' }, names)).toBe('Category not set');
-    expect(categoryName({ key: 'EV', label: 'EV' })).toBe('EV');
-  });
-
   it('draws each category as shares that add up to its deals', () => {
     const option = categorySplitOption([
       { label: 'PV', deals: 200, inhouse: 150, outside: 40, noPolicy: 10 },

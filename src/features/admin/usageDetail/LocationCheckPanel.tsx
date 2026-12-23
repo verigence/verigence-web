@@ -49,7 +49,7 @@ export default function LocationCheckPanel({ person, accessToken }: { person: Us
       {problem ? <div className="uc01-admin-message uc01-admin-message--error" role="alert">{messageOf(problem)}</div> : null}
       {check.isLoading ? <p>Loading…</p> : null}
       {check.data && locations.length === 0 ? (
-        <p className="ud-note ud-note--first">No registered location yet, so nothing is blocked. {person.name}’s sign-ins are only recorded below. Blocking starts when you add the first location.</p>
+        <p className="ud-note ud-note--first">No registered location yet, so nothing is blocked. The place of {person.name}’s next sign-in becomes the registered location (within 500 m), and blocking starts from then. You can also add it yourself below.</p>
       ) : null}
       {locations.length > 0 ? (
         <ul className="rollout-people">
@@ -58,7 +58,7 @@ export default function LocationCheckPanel({ person, accessToken }: { person: Us
               <span className="rollout-person">
                 <strong>{l.label}</strong>
                 <small>Within {metresText(l.radiusM)} of <a href={mapUrl(l.latitude, l.longitude)} target="_blank" rel="noreferrer">{l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}</a> · added {formatWhenIst(l.addedAt)}</small>
-                {removing === l.locationId && locations.length === 1 ? <small>This is the only location. Without it nothing is blocked.</small> : null}
+                {removing === l.locationId && locations.length === 1 ? <small>This is the only location. If you remove it, the place of the next sign-in becomes the registered one.</small> : null}
               </span>
               <span className="rollout-controls">
                 {removing === l.locationId ? (

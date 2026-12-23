@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { UsagePerson, UsageSignIn } from '../../../../services/security/usageDetail';
-import { platformLabel, quickAddressChanges, shownPeople } from '../usageDetailLogic';
+import { metresText, parseLatLong, platformLabel, quickAddressChanges, shownPeople } from '../usageDetailLogic';
 
 const person = (name: string, enabled = false): UsagePerson => ({
-  userId: name, name, email: `${name.toLowerCase()}@x.test`, roles: [], enabled, enabledAt: null, enabledBy: null,
+  userId: name, name, email: `${name.toLowerCase()}@x.test`, roles: [], enabled, enabledAt: null, enabledBy: null, locationCheck: false,
 });
 const signIn = (at: string, ip: string, outcome: 'SUCCESS' | 'FAILED' = 'SUCCESS'): UsageSignIn => ({
   at: `2026-12-22T${at}:00Z`, ip, outcome, reason: null, deviceType: 'WEB', platform: 'WINDOWS', appVersion: null,
@@ -27,5 +27,12 @@ describe('usage detail', () => {
 
   it('names platforms and never hides an unknown one', () => {
     expect([platformLabel('MACOS'), platformLabel('TIZEN'), platformLabel(null)]).toEqual(['Mac', 'TIZEN', 'Not known']);
+  });
+
+  it('reads a place copied from Google Maps', () => {
+    expect(parseLatLong('30.7046, 76.7179')).toEqual({ latitude: 30.7046, longitude: 76.7179 });
+    expect(parseLatLong('(30.7046, 76.7179)')).toEqual({ latitude: 30.7046, longitude: 76.7179 });
+    expect([parseLatLong('Mohali'), parseLatLong('99, 10'), parseLatLong('30.7')]).toEqual([null, null, null]);
+    expect([metresText(431.6), metresText(2340), metresText(231_900), metresText(null)]).toEqual(['432 m', '2.3 km', '232 km', '—']);
   });
 });

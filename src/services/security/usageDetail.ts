@@ -14,6 +14,8 @@ export interface UsagePerson {
   enabled: boolean;
   enabledAt: string | null;
   enabledBy: string | null;
+  /** The registered-location check is on for this person (its own switch). */
+  locationCheck: boolean;
 }
 
 export interface UsageAddress {

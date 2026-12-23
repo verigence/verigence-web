@@ -3,6 +3,7 @@ import {
   responseCorrelationId,
 } from '../../observability/correlation';
 import type { VerigenceDeviceContext } from '../device/identity';
+import { locationForSecurity, type SecurityLocation } from '../device/location';
 
 export interface HumanLoginResponse {
   accessToken: string;
@@ -117,15 +118,36 @@ export async function securityFetch(
   }
 }
 
-export async function loginHuman(
+type AskedLocation = { location: SecurityLocation | null; locationAsked: true };
+
+/**
+ * The registered-location check (product owner, 23 Dec 2026) is on only for the people SuperAdmin chose. For them
+ * Security answers LOCATION_REQUIRED; the device is then asked where it is and the call is made once more with it.
+ * Everyone else signs in and reopens exactly as before, and no location is sent for them.
+ */
+async function withLocationIfAsked<T>(call: (asked?: AskedLocation) => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (!(error instanceof SecurityLoginError) || error.code !== 'LOCATION_REQUIRED') throw error;
+    return call({ location: await locationForSecurity(), locationAsked: true });
+  }
+}
+
+export function loginHuman(identifier: string, password: string, device: VerigenceDeviceContext): Promise<HumanLoginResponse> {
+  return withLocationIfAsked((asked) => postLogin(identifier, password, device, asked));
+}
+
+async function postLogin(
   identifier: string,
   password: string,
   device: VerigenceDeviceContext,
+  asked?: AskedLocation,
 ): Promise<HumanLoginResponse> {
   const { response, correlationId } = await securityFetch(securityEndpoint('/security/v1/auth/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifier, password, device }),
+    body: JSON.stringify({ identifier, password, device, ...asked }),
     cache: 'no-store',
   });
   const payload = await readPayload(response);
@@ -166,14 +188,19 @@ export async function rememberHuman(
   return payload as HumanRememberResponse;
 }
 
-export async function resumeHuman(
+export function resumeHuman(device: VerigenceDeviceContext, rememberToken?: string): Promise<HumanResumeResponse> {
+  return withLocationIfAsked((asked) => postResume(device, rememberToken, asked));
+}
+
+async function postResume(
   device: VerigenceDeviceContext,
   rememberToken?: string,
+  asked?: AskedLocation,
 ): Promise<HumanResumeResponse> {
   const { response, correlationId } = await securityFetch(securityEndpoint('/security/v1/auth/resume'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ device, rememberToken }),
+    body: JSON.stringify({ device, rememberToken, ...asked }),
     cache: 'no-store',
     credentials: 'include',
   });
@@ -216,6 +243,11 @@ export function loginErrorMessage(error: unknown): string {
       return error.message && !/^Verigence access is paused$/i.test(error.message)
         ? error.message
         : 'Your Verigence access is paused. Ask SuperAdmin to restore it.';
+    case 'LOCATION_NOT_REGISTERED':
+      return 'You are not logging in from your registered location.';
+    case 'LOCATION_REQUIRED':
+    case 'LOCATION_UNCLEAR':
+      return error.message || 'Your location could not be confirmed. Turn on location and Wi-Fi on this device, then try again.';
     case 'SYSTEM_CLOSED':
       // Shut for the night (or by SuperAdmin): Security says until when it opens.
       return error.message || 'Verigence is closed for now. It opens by itself at 8:00 am.';

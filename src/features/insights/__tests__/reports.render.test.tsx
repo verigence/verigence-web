@@ -57,6 +57,23 @@ describe('the Analytics reports render what the server sent', () => {
     expect(text).toContain('Add-on covers');
   });
 
+  it('insurance is broken up by PV, CV and EV', () => {
+    const text = words(render(<InsuranceReport data={insurance} />));
+    expect(text).toContain('Insurance by vehicle category: PV, CV and EV');
+    expect(text).toContain('In-house share by dealership and category');
+    expect(text).toContain('PV, CV and EV: in-house against outside');
+    // Each category by its short name with the full one under it, and its own counts.
+    for (const name of ['Passenger vehicles', 'Commercial vehicles', 'Electric vehicles']) expect(text).toContain(name);
+    expect(text).toContain('338');
+    expect(text).toContain('214');
+    expect(text).toContain('7 deals have no model identified yet');
+    // A report read before the category rows were added still opens.
+    const { categories: _c, dealerCategories: _d, categoryNames: _n, ...before } = insurance;
+    const old = words(render(<InsuranceReport data={{ ...before, basis: { ...before.basis, categoryNotSet: undefined } }} />));
+    expect(old).toContain('Insurance by vehicle category: PV, CV and EV');
+    expect(old).not.toContain('no model identified yet');
+  });
+
   it('finance shows the lenders and the loan against ex-showroom', () => {
     const text = words(render(<FinanceReport data={finance} />));
     expect(text).toContain('Mahindra Finance');

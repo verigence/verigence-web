@@ -128,6 +128,8 @@ export interface ChannelBlock {
   noPolicy: number;
 }
 export type ChannelRow = GroupRow & ChannelBlock;
+/** One dealership's deals of one vehicle category: `category` is PV, CV, EV, or "-" where none is set. */
+export type DealerCategoryRow<Row> = Row & { dealerId: string; category: string };
 export interface OutsideAgent {
   key: string;
   agent: string;
@@ -144,12 +146,19 @@ export interface InsuranceInsight extends InsightEnvelope {
   basis: {
     liveJourneys: number; statementDeals: number; policiesOnFile: number; policiesWithCovers: number;
     renewalDatesRead: number; thinBelow: number;
+    /** Deals whose vehicle category neither the price masters nor the DMS names yet. */
+    categoryNotSet?: number;
   };
   channelLabels: Record<string, string>;
+  /** PV, CV and EV spelt out. */
+  categoryNames?: Record<string, string>;
   network: ChannelBlock;
   dealers: ChannelRow[];
   outlets: ChannelRow[];
   models: ChannelRow[];
+  /** PV, CV, EV (then "Category not set"), always in that order. */
+  categories?: ChannelRow[];
+  dealerCategories?: DealerCategoryRow<ChannelRow>[];
   outsideAgents: OutsideAgent[];
   dealerCodeOffStatement: { policies: number; premium: number | null; journeys: (JourneyRef & { premium: number | null })[] };
   insurers: { insurer: string; policies: number; premium: number | null; inhouse: number; outside: number; sharePercent: number | null }[];

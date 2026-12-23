@@ -186,9 +186,22 @@ const channel = (deals: number, inhouse: number, outside: number) => ({
 
 export const insurance: InsuranceInsight = {
   ...envelope('insurance'),
-  basis: { liveJourneys: 1253, statementDeals: 623, policiesOnFile: 573, policiesWithCovers: 310, renewalDatesRead: 540, thinBelow: 10 },
+  basis: { liveJourneys: 1253, statementDeals: 623, policiesOnFile: 573, policiesWithCovers: 310, renewalDatesRead: 540, thinBelow: 10, categoryNotSet: 7 },
   channelLabels: { INHOUSE: 'In-house', OUTSIDE: 'Outside', NO_POLICY: 'No policy on file' },
+  categoryNames: { PV: 'Passenger vehicles', CV: 'Commercial vehicles', EV: 'Electric vehicles' },
   network: channel(623, 415, 163),
+  categories: [
+    { key: 'PV', label: 'PV', parent: null, thin: false, ...channel(338, 262, 61) },
+    { key: 'CV', label: 'CV', parent: null, thin: false, ...channel(214, 101, 88) },
+    { key: 'EV', label: 'EV', parent: null, thin: false, ...channel(64, 51, 11) },
+    { key: '-', label: 'Category not set', parent: null, thin: true, ...channel(7, 1, 3) },
+  ],
+  dealerCategories: [
+    { key: 'd-utkal|PV', label: 'PV', parent: 'Utkal Mahindra', dealerId: 'd-utkal', category: 'PV', thin: false, ...channel(210, 170, 32) },
+    { key: 'd-utkal|CV', label: 'CV', parent: 'Utkal Mahindra', dealerId: 'd-utkal', category: 'CV', thin: false, ...channel(126, 52, 60) },
+    { key: 'd-aditya|EV', label: 'EV', parent: 'Aditya Motors', dealerId: 'd-aditya', category: 'EV', thin: false, ...channel(24, 20, 4) },
+    { key: 'd-aditya|-', label: 'Category not set', parent: 'Aditya Motors', dealerId: 'd-aditya', category: '-', thin: true, ...channel(7, 1, 3) },
+  ],
   dealers: [{ key: 'd-utkal', label: 'Utkal Mahindra', parent: null, thin: false, ...channel(376, 245, 110) }],
   outlets: [
     { key: 'o-cda', label: 'Utkal Mahindra - CDA', parent: 'Utkal Mahindra', thin: false, ...channel(67, 47, 18) },

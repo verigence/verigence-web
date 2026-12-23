@@ -220,8 +220,20 @@ const insured = (over: Partial<InsuranceBlock> = {}): InsuranceBlock => ({
 });
 const insurance: DeliveredInsuranceInsight = {
   ...envelope('insurance'), ...noCuts,
-  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8, coversReadInhouse: 1250, coversReadOutside: 407 },
+  basis: { deliveries: 1993, statementDeals: 1944, withoutStatement: 49, thinBelow: 10, consultantDeals: 8, coversReadInhouse: 1250, coversReadOutside: 407, categoryNotSet: 1 },
+  categoryNames: { PV: 'Passenger vehicles', CV: 'Commercial vehicles', EV: 'Electric vehicles' },
   network: insured(),
+  categories: [
+    { key: 'PV', label: 'PV', parent: null, thin: false, ...insured({ deals: 1105, inhouse: 861, inhousePercent: 77.9, outside: 244, noPolicy: 12, lostPremium: 12_400_000 }) },
+    { key: 'CV', label: 'CV', parent: null, thin: false, ...insured({ deals: 668, inhouse: 301, inhousePercent: 45.1, outside: 367, noPolicy: 17, lostPremium: 18_900_000 }) },
+    { key: 'EV', label: 'EV', parent: null, thin: false, ...insured({ deals: 170, inhouse: 140, inhousePercent: 82.4, outside: 30, noPolicy: 1, lostPremium: 1_700_000 }) },
+    { key: '-', label: 'Category not set', parent: null, thin: true, ...insured({ deals: 1, inhouse: 0, inhousePercent: 0, outside: 1, noPolicy: 1, lostPremium: 40_555 }) },
+  ],
+  dealerCategories: [
+    { key: 'a|PV', label: 'PV', parent: 'Dealer A', dealerId: 'a', category: 'PV', thin: false, ...insured({ deals: 600, inhouse: 480, inhousePercent: 80 }) },
+    { key: 'a|CV', label: 'CV', parent: 'Dealer A', dealerId: 'a', category: 'CV', thin: false, ...insured({ deals: 400, inhouse: 160, inhousePercent: 40 }) },
+    { key: 'b|EV', label: 'EV', parent: 'Dealer B', dealerId: 'b', category: 'EV', thin: false, ...insured({ deals: 90, inhouse: 72, inhousePercent: 80 }) },
+  ],
   outlets: [{ key: 'o', label: 'Dealer A - Commercial', parent: 'Dealer A', thin: false, ...insured({ deals: 98, inhouse: 34, inhousePercent: 34.7, expectedPercent: 56, gapPolicies: -21, outside: 64, lostPremium: 1_900_000 }) }],
   channels: [], insurers: [{ insurer: 'Oriental Insurance', inhouse: 15, outside: 137, premium: 4_000_000 }],
   covers: [{ cover: 'Engine protect', inhousePercent: 47.8, outsidePercent: 32.7 }],
@@ -337,6 +349,20 @@ describe('the Dealer principal reports render what the server sent', () => {
     expect(text).toContain('−21');                      // the outlet's gap, in policies
     expect(text).toContain('on 102 it is higher');
     expect(text).not.toMatch(/\bPC\b|confirmed by/);
+  });
+
+  it('insurance: broken up by PV, CV and EV', () => {
+    const text = words(render(<InsuranceReport data={insurance} />));
+    expect(text).toContain('Insurance by vehicle category: PV, CV and EV');
+    expect(text).toContain('In-house share by dealership and category');
+    expect(text).toContain('PV, CV and EV: in-house against outside');
+    for (const name of ['Passenger vehicles', 'Commercial vehicles', 'Electric vehicles']) expect(text).toContain(name);
+    expect(text).toContain('78% · 861');
+    expect(text).toContain('45% · 301');
+    expect(text).toContain('1 delivery has no model identified yet');
+    // A report read before the category rows were added still opens.
+    const { categories: _c, dealerCategories: _d, categoryNames: _n, ...before } = insurance;
+    expect(words(render(<InsuranceReport data={{ ...before, categories: [] }} />))).toContain('Premium not written in-house');
   });
 
   it('insurance: the outside agents are listed with whose deliveries they were on', () => {

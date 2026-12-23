@@ -4,6 +4,7 @@ import { barOption, SERIES, TONE, topBy } from '../../insights/charts/chartOptio
 import { barsHeight, Chart } from '../../insights/charts/Chart';
 import { count, monthLabel, percent, rupees, rupeesShort, shortOutlet, signed } from '../../insights/insightFormat';
 import { CellBar, DataTable, GroupName, Section, Switcher, Tiles, type Column } from '../../insights/InsightParts';
+import { categoryName, categorySplitOption, dealerCategoryOption } from '../../insights/vehicleCategory';
 import type { DeliveredInsuranceInsight, InsuranceRow, OutsideAgentRow } from '../../../services/audit-core/uc03PrincipalInsights';
 
 const GROUPS = [
@@ -35,6 +36,25 @@ export default function InsuranceReport({ data }: { data: DeliveredInsuranceInsi
   const months = data.months.filter((row) => row.key !== '-');
   const mostLost = Math.max(...rows.map((row) => row.lostPremium ?? 0), 1);
   const cheaper = network.inhouseRate && network.outsideRate ? (1 - network.outsideRate / network.inhouseRate) * 100 : null;
+
+  // PV, CV and EV apart (product owner 2026-12-23), in the order the report sends them.
+  const categories = data.categories ?? [];
+  const categoryNotSet = data.basis.categoryNotSet ?? 0;
+  const mostLostInCategory = Math.max(...categories.map((row) => row.lostPremium ?? 0), 1);
+  const categoryColumns: Column<InsuranceRow>[] = [
+    { key: 'label', label: 'Category', value: (row) => row.label,
+      render: (row) => <span className="ins-nowrap"><GroupName row={{ ...row, parent: data.categoryNames?.[row.key] ?? null }} thinBelow={data.basis.thinBelow} /></span> },
+    { key: 'deals', label: 'Deliveries', numeric: true, value: (row) => row.deals, render: (row) => count(row.deals) },
+    { key: 'inhousePercent', label: 'In-house', numeric: true, value: (row) => row.inhousePercent,
+      render: (row) => <CellBar value={row.inhousePercent} max={100} display={`${percent(row.inhousePercent)} · ${count(row.inhouse)}`} /> },
+    { key: 'outside', label: 'Outside', numeric: true, value: (row) => row.outside, render: (row) => count(row.outside) },
+    { key: 'noPolicy', label: 'No policy', numeric: true, value: (row) => row.noPolicy, render: (row) => count(row.noPolicy) },
+    { key: 'inhousePremium', label: 'In-house premium', numeric: true, value: (row) => row.inhousePremium, render: (row) => rupeesShort(row.inhousePremium) },
+    { key: 'lostPremium', label: 'Premium not written in-house', numeric: true, value: (row) => row.lostPremium,
+      render: (row) => <CellBar value={row.lostPremium} max={mostLostInCategory} display={rupeesShort(row.lostPremium)} tone="b" /> },
+    { key: 'inhouseRate', label: 'In-house rate', numeric: true, value: (row) => row.inhouseRate, render: (row) => percent(row.inhouseRate, 2) },
+    { key: 'outsideRate', label: 'Outside rate', numeric: true, value: (row) => row.outsideRate, render: (row) => percent(row.outsideRate, 2) },
+  ];
 
   const agents = data.outsideAgents ?? [];
   const agentDealers = [...new Set(agents.flatMap((row) => Object.keys(row.byDealer)))].sort();
@@ -86,6 +106,29 @@ export default function InsuranceReport({ data }: { data: DeliveredInsuranceInsi
           detail: check.statementHigher ? `${rupeesShort(check.statementHigherAmount)} more than the policies' premium · ${count(check.compared)} compared` : `${count(check.compared)} in-house policies compared`,
           tone: check.statementHigher ? 'warning' : 'default' },
       ]} />
+
+      <div className="ins-grid">
+        <Section title="Insurance by vehicle category: PV, CV and EV"
+                 description="Each bar is that category's deliveries with a statement: in-house, outside (a policy on file), or no policy on file.">
+          <Chart label="Insurance share by vehicle category" height={300}
+                 empty="No delivery with a statement in this period."
+                 option={categorySplitOption(categories.map((row) => ({
+                   label: categoryName(row, data.categoryNames), deals: row.deals, inhouse: row.inhouse,
+                   outside: row.outside - row.noPolicy, noPolicy: row.noPolicy })))} />
+        </Section>
+        <Section title="In-house share by dealership and category" description="Each dealership's PV, CV and EV side by side.">
+          <Chart label="In-house insurance share by dealership and vehicle category" height={300}
+                 empty="No delivery with a statement in this period."
+                 option={dealerCategoryOption(data.dealerCategories ?? [])} />
+        </Section>
+      </div>
+
+      <Section title="PV, CV and EV: in-house against outside"
+               description={`The category is the price masters' for the vehicle's model.${categoryNotSet ? ` ${count(categoryNotSet)} ${categoryNotSet === 1 ? 'delivery has' : 'deliveries have'} no model identified yet and ${categoryNotSet === 1 ? 'is' : 'are'} listed as "Category not set".` : ''}`}>
+        <DataTable columns={categoryColumns} rows={categories} rowKey={(row) => row.key} csvName="insurance-on-deliveries-by-vehicle-category"
+                   caption="Insurance by vehicle category" empty="No delivery with a statement matches these filters."
+                   rowClass={(row) => (row.thin ? 'is-thin' : undefined)} />
+      </Section>
 
       <div className="ins-grid">
         <Section title="In-house share by outlet, against its model mix" description="Expected is what the outlet would write in-house at the network's rate for each model it delivers.">

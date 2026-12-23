@@ -1,5 +1,5 @@
 import { auditCoreRequest } from './client';
-import type { CustomerMapData, GroupRow, InsightEnvelope, InsightFilters, ProductCell, ProductInfo } from './uc03Insights';
+import type { CustomerMapData, DealerCategoryRow, GroupRow, InsightEnvelope, InsightFilters, ProductCell, ProductInfo } from './uc03Insights';
 import { useSessionStore } from '../../store/sessionStore';
 
 /**
@@ -100,7 +100,15 @@ export interface InsuranceBlock {
 }
 export type InsuranceRow = GroupRow & InsuranceBlock;
 export interface DeliveredInsuranceInsight extends PrincipalEnvelope, Cuts<InsuranceRow> {
-  basis: { deliveries: number; statementDeals: number; withoutStatement: number; thinBelow: number; consultantDeals: number; coversReadInhouse: number; coversReadOutside: number };
+  basis: {
+    deliveries: number; statementDeals: number; withoutStatement: number; thinBelow: number; consultantDeals: number; coversReadInhouse: number; coversReadOutside: number;
+    /** Deliveries whose vehicle category neither the price masters nor the DMS names yet. */
+    categoryNotSet?: number;
+  };
+  /** PV, CV and EV spelt out. */
+  categoryNames?: Record<string, string>;
+  /** Each dealership's deliveries of each vehicle category. */
+  dealerCategories?: DealerCategoryRow<InsuranceRow>[];
   network: InsuranceBlock;
   channels: { key: string; label: string; deals: number; inhouse: boolean }[];
   insurers: { insurer: string; inhouse: number; outside: number; premium: number | null }[];

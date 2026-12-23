@@ -5,9 +5,18 @@ import { useState } from 'react';
 import type { ChannelRow, InsuranceInsight, OutsideAgent } from '../../../services/audit-core/uc03Insights';
 import { count, monthLabel, percent, rupeesShort, shortOutlet } from '../insightFormat';
 import {
-  DataTable, GROUPING_NAME, GROUPINGS, GroupName, JourneyLink, Legend, MeterList, Section, SegmentBar, Switcher, Tiles,
-  type Column, type Grouping,
+  DataTable, GROUPING_NAME, GroupName, JourneyLink, Legend, MeterList, Section, SegmentBar, Switcher, Tiles,
+  type Column,
 } from '../InsightParts';
+import { categoryName, categorySplitOption, dealerCategoryOption } from '../vehicleCategory';
+
+const GROUPS = [
+  { value: 'outlets', label: 'Outlet' },
+  { value: 'dealers', label: 'Dealership' },
+  { value: 'models', label: 'Model' },
+  { value: 'categories', label: 'Category' },
+] as const;
+type Group = (typeof GROUPS)[number]['value'];
 
 const SPLIT = [
   { label: 'In-house', tone: 'a' as const },
@@ -17,10 +26,13 @@ const SPLIT = [
 
 /** Insurance: what the dealer sold in-house, and where the rest went. */
 export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
-  const [group, setGroup] = useState<Grouping>('outlets');
+  const [group, setGroup] = useState<Group>('outlets');
   const network = data.network;
   const off = data.dealerCodeOffStatement;
-  const rows = data[group];
+  const rows = data[group] ?? [];
+  // PV, CV and EV apart (product owner 2026-12-23), in the order the report sends them.
+  const categories = data.categories ?? [];
+  const categoryNotSet = data.basis.categoryNotSet ?? 0;
 
   const columns: Column<ChannelRow>[] = [
     { key: 'label', label: GROUPING_NAME[group], value: (row) => row.label,
@@ -42,6 +54,13 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
     { key: 'inhousePremium', label: 'In-house premium', numeric: true, value: (row) => row.inhousePremium, render: (row) => rupeesShort(row.inhousePremium) },
     { key: 'outsidePremium', label: 'Outside premium', numeric: true, value: (row) => row.outsidePremium,
       render: (row) => <span className={row.outsidePremium ? 'ins-warning' : undefined}>{rupeesShort(row.outsidePremium)}</span> },
+  ];
+
+  // The same columns for PV, CV and EV, each named in full under its short name.
+  const categoryColumns: Column<ChannelRow>[] = [
+    { key: 'label', label: 'Category', value: (row) => row.label,
+      render: (row) => <span className="ins-nowrap"><GroupName row={{ ...row, parent: data.categoryNames?.[row.key] ?? null }} thinBelow={data.basis.thinBelow} /></span> },
+    ...columns.slice(1),
   ];
 
   const agentColumns: Column<OutsideAgent>[] = [
@@ -101,6 +120,28 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
       <p className="ins-footnote">Of {count(data.basis.statementDeals)} deals with the account statement on file; {count(data.basis.policiesOnFile)} have a policy read.</p>
 
       <div className="ins-grid">
+        <Section title="Insurance by vehicle category: PV, CV and EV"
+                 description="Each bar is that category's deals with a statement, by where the policy was placed.">
+          <Chart label="Insurance channel share by vehicle category" height={300}
+                 empty="No deal with an account statement matches these filters."
+                 option={categorySplitOption(categories.map((row) => ({ ...row, label: categoryName(row, data.categoryNames) })))} />
+        </Section>
+        <Section title="In-house share by dealership and category" description="Each dealership's PV, CV and EV side by side.">
+          <Chart label="In-house insurance share by dealership and vehicle category" height={300}
+                 empty="No deal with an account statement matches these filters."
+                 option={dealerCategoryOption(data.dealerCategories ?? [])} />
+        </Section>
+      </div>
+
+      <Section title="PV, CV and EV: in-house against outside"
+               description={`The category is the price masters' for the vehicle's model.${categoryNotSet ? ` ${count(categoryNotSet)} ${categoryNotSet === 1 ? 'deal has' : 'deals have'} no model identified yet and ${categoryNotSet === 1 ? 'is' : 'are'} listed as "Category not set".` : ''}`}>
+        <Legend items={SPLIT} />
+        <DataTable columns={categoryColumns} rows={categories} rowKey={(row) => row.key} csvName="insurance-by-vehicle-category"
+                   caption="Insurance channel by vehicle category" empty="No deal with an account statement matches these filters."
+                   rowClass={(row) => (row.thin ? 'is-thin' : undefined)} />
+      </Section>
+
+      <div className="ins-grid">
         <Section title="Where the insurance went" description="Deals with a statement, by where the policy was placed.">
           <Chart label="Deals by insurance channel" height={280}
                  option={network.deals ? donutOption([
@@ -150,7 +191,7 @@ export default function InsuranceReport({ data }: { data: InsuranceInsight }) {
 
       <Section title={`In-house against outside, by ${GROUPING_NAME[group].toLowerCase()}`}
                description="In-house is insurance placed through the dealership; outside is a policy placed elsewhere."
-               actions={<Switcher label="Group by" options={GROUPINGS} value={group} onChange={setGroup} />}>
+               actions={<Switcher label="Group by" options={GROUPS} value={group} onChange={setGroup} />}>
         <Legend items={SPLIT} />
         <DataTable columns={columns} rows={rows} rowKey={(row) => row.key} sort={{ key: 'deals', direction: 'desc' }}
                    csvName={`insurance-by-${group}`} caption={`Insurance channel by ${GROUPING_NAME[group].toLowerCase()}`}

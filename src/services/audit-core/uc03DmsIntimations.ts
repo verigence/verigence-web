@@ -29,6 +29,8 @@ export type IntimationItem = {
   kind: DmsDumpKind;
   eventDate: string | null;
   customerName: string | null;
+  /** The name is not this row's own: another dump row with the same chassis or mobile gives it (2026-12-23). */
+  customerNameFrom?: 'CHASSIS' | 'MOBILE' | null;
   mobile: string | null;
   otf: string | null;
   bookingNumber: string | null;

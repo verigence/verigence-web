@@ -65,6 +65,7 @@ const AdminFeatureRolloutPage = lazy(() => import('./pages/AdminFeatureRolloutPa
 const AdminAnnouncementsPage = lazy(() => import('./pages/AdminAnnouncementsPage'));
 const AdminDeviceDiagnosticsPage = lazy(() => import('./pages/AdminDeviceDiagnosticsPage'));
 const AdminLoginActivityPage = lazy(() => import('./pages/AdminLoginActivityPage'));
+const AdminUsageDetailPage = lazy(() => import('./pages/AdminUsageDetailPage'));
 const AdminNightControlPage = lazy(() => import('./pages/AdminNightControlPage'));
 const AdminSystemShutdownPage = lazy(() => import('./pages/AdminSystemShutdownPage'));
 const HrHousekeepingPage = lazy(() => import('./pages/HrHousekeepingPage'));
@@ -458,6 +459,7 @@ export default function App() {
               <Route path="/admin/announcements" element={<SuperAdminPage><AdminAnnouncementsPage /></SuperAdminPage>} />
               <Route path="/admin/diagnostics" element={<SuperAdminPage><AdminDeviceDiagnosticsPage /></SuperAdminPage>} />
               <Route path="/admin/login-activity" element={<SuperAdminPage><AdminLoginActivityPage /></SuperAdminPage>} />
+              <Route path="/admin/usage-detail" element={<SuperAdminPage><AdminUsageDetailPage /></SuperAdminPage>} />
               <Route path="/admin/night-control" element={<SuperAdminPage><AdminNightControlPage /></SuperAdminPage>} />
               <Route path="/admin/system-shutdown" element={<ShutdownSwitchPage><AdminSystemShutdownPage /></ShutdownSwitchPage>} />
               <Route path="/admin/hr-housekeeping" element={<SuperAdminPage><HrHousekeepingPage /></SuperAdminPage>} />
